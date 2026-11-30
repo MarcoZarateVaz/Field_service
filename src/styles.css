@@ -355,7 +355,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .button-primary .icon { width: 19px; height: 19px; stroke-width: 2; }
 .hero .button-primary:focus-visible { outline-color: #e2fc94; }
 
-.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; margin: 1.25rem 0 1.55rem; }
+.metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .9rem; margin: 1.25rem 0 1.55rem; }
 .metric-card {
   display: flex;
   align-items: center;
@@ -379,9 +379,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .metric-pending { color: #915715; background: #fff2dd; }
 .metric-ready { color: #28704d; background: #e4f5ea; }
 .metric-closed { color: #5e6b82; background: #edf0f5; }
+.metric-cancelled { color: #673583; background: #f1e7fa; }
 .metric-copy { min-width: 0; display: grid; gap: .18rem; }
 .metric-copy strong { font-size: 1.84rem; line-height: 1; font-weight: 750; letter-spacing: -.058em; }
-.metric-copy > span { color: var(--fs-muted); font-size: .865rem; font-weight: 550; line-height: 1.25; }
+.metric-copy > span { color: var(--fs-muted); font-size: .865rem; font-weight: 550; line-height: 1.25; overflow-wrap: anywhere; }
 
 .services-panel {
   overflow: hidden;
@@ -513,6 +514,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .status-badge.status-ready { color: #217045; background: #e3f5e9; }
 .status-badge.status-pending { color: #80501b; background: #fff1d7; }
 .status-badge.status-closed { color: #4b5870; background: #edf0f5; }
+.status-badge.status-cancelled { color: #66387e; background: #f2e8f9; }
 .services-table .empty-row td { padding: 2rem 1rem; color: var(--fs-muted); text-align: center; }
 
 .toast {
@@ -534,6 +536,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .is-shared .sidebar-nav { display: none; }
 .is-shared .brand { pointer-events: none; }
 .is-shared .topbar-parent, .is-shared .topbar-divider { display: none; }
+
+@media (max-width: 1270px) {
+  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 @media (max-width: 1130px) {
   :root { --sidebar-width: 216px; --site-gutter: 1.6rem; }
@@ -592,6 +598,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .hero h1 { font-size: clamp(1.85rem, 6.45vw, 2.6rem); text-wrap: wrap; }
   .hero-description { max-width: 23rem; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin: .85rem 0 1rem; }
+  .metrics [data-filter='cancelled'] { grid-column: 1 / -1; }
   .metric-card { min-height: 75px; padding: .65rem .7rem; }
   .metric-copy strong { font-size: 1.55rem; }
   .metric-copy > span { font-size: .79rem; }

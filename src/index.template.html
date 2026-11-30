@@ -19,6 +19,8 @@
     <symbol id="icon-pending" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l2.8 1.8"/></symbol>
     <symbol id="icon-ready" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.1 2.3 2.3 4.7-4.7"/></symbol>
     <symbol id="icon-closed" viewBox="0 0 24 24"><rect x="7.5" y="11.5" width="9" height="8.5" rx="1.5"/><path d="M9.5 11.5V8a2.5 2.5 0 0 1 5 0v3.5m-2.5 3.7v1.6"/></symbol>
+    <symbol id="icon-cancelled" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6m0-5.6-5.6 5.6"/></symbol>
+    <symbol id="icon-notifications" viewBox="0 0 24 24"><path d="M18 8.8a6 6 0 0 0-12 0c0 5-2 6.2-2 7.2h16c0-1-2-2.2-2-7.2ZM9.5 19.3a2.7 2.7 0 0 0 5 0"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.7"/><path d="m15 15 4 4"/></symbol>
     <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
@@ -60,6 +62,7 @@
           <span id="pilot-storage-status" class="connection-status" role="status">On this device</span>
           <span class="topbar-rule" aria-hidden="true"></span>
           <button class="coord-access" type="button" data-action="backup" aria-label="Backups" title="Backups"><svg class="icon" aria-hidden="true"><use href="#icon-backup"/></svg><span>Backups</span></button>
+          <button id="notifications-button" class="notifications-button" type="button" data-action="notifications" aria-haspopup="dialog" aria-controls="notifications-dialog" aria-label="Notifications" title="Notifications" hidden><svg class="icon" aria-hidden="true"><use href="#icon-notifications"/></svg><span id="notifications-count" class="notifications-count" aria-hidden="true" hidden></span></button>
           <label class="profile-switch" for="profile-select">
             <span class="profile-switch-label">Profile</span>
             <span class="profile-switch-control">
@@ -109,6 +112,10 @@
               <span class="metric-icon metric-closed"><svg class="icon" aria-hidden="true"><use href="#icon-closed"/></svg></span>
               <span class="metric-copy"><strong data-count="closed">0</strong><span>Closed</span></span>
             </button>
+            <button class="metric-card" type="button" data-filter="cancelled" aria-label="Show cancelled services">
+              <span class="metric-icon metric-cancelled"><svg class="icon" aria-hidden="true"><use href="#icon-cancelled"/></svg></span>
+              <span class="metric-copy"><strong data-count="cancelled">0</strong><span>Cancelled</span></span>
+            </button>
           </section>
 
           <section class="services-panel" id="services" aria-labelledby="services-title">
@@ -130,6 +137,7 @@
                     <option value="pending">Pending Confirmation</option>
                     <option value="ready">Ready for Visit</option>
                     <option value="closed">Closed</option>
+                    <option value="cancelled">Cancelled</option>
                   </select>
                   <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
                 </label>
@@ -149,6 +157,18 @@
     </div>
   </div>
 
+  <dialog id="notifications-dialog" class="wf-dialog pilot-notifications" aria-labelledby="notifications-heading" aria-describedby="notifications-help">
+    <div class="wf-dialog-content">
+      <div class="wf-dialog-heading">
+        <h2 id="notifications-heading">Notifications</h2>
+        <button id="notifications-close" class="wf-dialog-close" type="button" aria-label="Close notifications">×</button>
+      </div>
+      <p id="notifications-help">This inbox shows cancellations for the active profile in this browser. Notifications stay on this device.</p>
+      <p id="notifications-empty">No notifications for this profile yet.</p>
+      <ul id="notifications-list" class="notifications-list" hidden></ul>
+      <button id="notifications-read-all" class="wf-btn wf-btn-outline notifications-read-all" type="button" hidden>Mark all as read</button>
+    </div>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
   <noscript>Enable JavaScript to view and complete service records.</noscript>
   <!-- PILOT_SCRIPT -->

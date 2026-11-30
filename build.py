@@ -48,6 +48,8 @@ def build_script():
     js = "\n".join((
         read_source("demo.js"),
         read_source("local-store.js"),
+        read_source("notifications.js"),
+        read_source("pdf-report.js"),
         "(function () {",
         "'use strict';",
         schema,

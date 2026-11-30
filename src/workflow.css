@@ -89,6 +89,10 @@
   background: var(--fs-white);
 }
 .wf-btn-outline:hover { background: #f5f8fc; border-color: #c4d0df; }
+.wf-btn-danger:enabled { color: #fff; border-color: #a52f36; background: #a52f36; }
+.wf-btn-danger:enabled:hover { border-color: #87262c; background: #87262c; }
+.wf-btn-danger.wf-btn-outline:enabled { color: #942f36; border-color: #e5c2c4; background: #fff; }
+.wf-btn-danger.wf-btn-outline:enabled:hover { border-color: #d89ea2; background: #fff2f2; }
 .wf-btn:disabled { color: #626e7d; background: #edf1f5; border-color: #e2e7ee; }
 
 .wf-tabs {
@@ -267,6 +271,7 @@
 }
 .wf-notice .wf-stage-link { margin-inline-start: auto; flex-shrink: 0; }
 .wf-notice.is-positive { color: #216047; border-color: #c7e4d3; background: #eef9f1; }
+.wf-notice.wf-cancellation { align-items: flex-start; color: #63377b; border-color: #ddc8eb; background: #f8f0fd; overflow-wrap: anywhere; }
 .wf-form-error { color: #922e2d; border-color: #edc8c5; background: #fff3f3; }
 
 .wf-dialog {

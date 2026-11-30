@@ -78,6 +78,7 @@
         window: 'A survey from 13:00 to 14:30 is proposed. The active line will remain in production.',
         requirements: 'Hard hats and a construction escort are required at the proposed location. Survey access only.',
       },
+      cancellation: { role: 'customer', signedBy: 'Mateo Peña', reason: 'Facilities could not approve the construction-area permit. The relocation survey will be scheduled after the new route is approved.' },
       confirmations: ['draft', 'draft'],
     },
     {
@@ -148,6 +149,7 @@
         window: 'The sanitation team will release DAIRY-02 for inspection from 14:00 to 15:30 before the next run.',
         requirements: 'Loose high-visibility garments are prohibited in the hygiene zone. QA must clear the line for production.',
       },
+      cancellation: { role: 'technician', signedBy: 'Nora Kim', reason: 'The assigned field technician was redirected to an urgent breakdown. Arol could not cover the approved inspection window.' },
       confirmations: ['confirmed', 'confirmed'], vest: false,
     },
     {
@@ -162,6 +164,7 @@
         window: 'The trial is provisionally scheduled from 12:30 to 15:00, pending both closure lots being released.',
         requirements: 'Keep closure samples and trial bottles segregated and labeled for QA.',
       },
+      cancellation: { role: 'arol', signedBy: 'Jordan Wells', reason: 'The lightweight closure samples did not pass the supplier’s release checks. The trial will be rebooked once both approved lots are available.' },
       confirmations: ['draft', 'confirmed'],
     },
     {
@@ -350,6 +353,7 @@
   function arolSection(scenario, confirmed, updatedAt) {
     const { equipment } = scenario;
     const data = {
+      ...(confirmed ? { assignedTechnician: scenario.technician } : {}),
       lineNumber: equipment.line,
       machineSerial: equipment.serial,
       leadFse: equipment.engineer,
@@ -409,6 +413,9 @@
     const arol = arolSection(scenario, scenario.confirmations[1] === 'confirmed', timestamp(lastConfirmationDay, '16:00'));
     const customer = customerSection(scenario, index, timestamp(lastConfirmationDay, '17:00'));
     const technician = technicianSection(scenario);
+    const cancellation = scenario.cancellation
+      ? { ...scenario.cancellation, at: timestamp(-1, '19:15') }
+      : null;
     return {
       id: scenario.id,
       title: scenario.title,
@@ -421,9 +428,9 @@
       time: scenario.time,
       timeZone: scenario.zone,
       scope: scenario.scope,
-      technician: scenario.technician,
+      ...(cancellation ? { cancellation } : {}),
       createdAt: timestamp(firstConfirmationDay - 5, '13:00'),
-      updatedAt: technician.updatedAt || customer.updatedAt,
+      updatedAt: cancellation?.at || technician.updatedAt || customer.updatedAt,
       sections: { sidel, arol, customer, technician },
     };
   });

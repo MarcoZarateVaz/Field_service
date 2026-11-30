@@ -462,7 +462,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .button-primary .icon { width: 19px; height: 19px; stroke-width: 2; }
 .hero .button-primary:focus-visible { outline-color: #e2fc94; }
 
-.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; margin: 1.25rem 0 1.55rem; }
+.metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .9rem; margin: 1.25rem 0 1.55rem; }
 .metric-card {
   display: flex;
   align-items: center;
@@ -486,9 +486,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .metric-pending { color: #915715; background: #fff2dd; }
 .metric-ready { color: #28704d; background: #e4f5ea; }
 .metric-closed { color: #5e6b82; background: #edf0f5; }
+.metric-cancelled { color: #673583; background: #f1e7fa; }
 .metric-copy { min-width: 0; display: grid; gap: .18rem; }
 .metric-copy strong { font-size: 1.84rem; line-height: 1; font-weight: 750; letter-spacing: -.058em; }
-.metric-copy > span { color: var(--fs-muted); font-size: .865rem; font-weight: 550; line-height: 1.25; }
+.metric-copy > span { color: var(--fs-muted); font-size: .865rem; font-weight: 550; line-height: 1.25; overflow-wrap: anywhere; }
 
 .services-panel {
   overflow: hidden;
@@ -620,6 +621,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .status-badge.status-ready { color: #217045; background: #e3f5e9; }
 .status-badge.status-pending { color: #80501b; background: #fff1d7; }
 .status-badge.status-closed { color: #4b5870; background: #edf0f5; }
+.status-badge.status-cancelled { color: #66387e; background: #f2e8f9; }
 .services-table .empty-row td { padding: 2rem 1rem; color: var(--fs-muted); text-align: center; }
 
 .toast {
@@ -641,6 +643,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .is-shared .sidebar-nav { display: none; }
 .is-shared .brand { pointer-events: none; }
 .is-shared .topbar-parent, .is-shared .topbar-divider { display: none; }
+
+@media (max-width: 1270px) {
+  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 @media (max-width: 1130px) {
   :root { --sidebar-width: 216px; --site-gutter: 1.6rem; }
@@ -699,6 +705,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .hero h1 { font-size: clamp(1.85rem, 6.45vw, 2.6rem); text-wrap: wrap; }
   .hero-description { max-width: 23rem; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin: .85rem 0 1rem; }
+  .metrics [data-filter='cancelled'] { grid-column: 1 / -1; }
   .metric-card { min-height: 75px; padding: .65rem .7rem; }
   .metric-copy strong { font-size: 1.55rem; }
   .metric-copy > span { font-size: .79rem; }
@@ -828,6 +835,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   background: var(--fs-white);
 }
 .wf-btn-outline:hover { background: #f5f8fc; border-color: #c4d0df; }
+.wf-btn-danger:enabled { color: #fff; border-color: #a52f36; background: #a52f36; }
+.wf-btn-danger:enabled:hover { border-color: #87262c; background: #87262c; }
+.wf-btn-danger.wf-btn-outline:enabled { color: #942f36; border-color: #e5c2c4; background: #fff; }
+.wf-btn-danger.wf-btn-outline:enabled:hover { border-color: #d89ea2; background: #fff2f2; }
 .wf-btn:disabled { color: #626e7d; background: #edf1f5; border-color: #e2e7ee; }
 
 .wf-tabs {
@@ -1006,6 +1017,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .wf-notice .wf-stage-link { margin-inline-start: auto; flex-shrink: 0; }
 .wf-notice.is-positive { color: #216047; border-color: #c7e4d3; background: #eef9f1; }
+.wf-notice.wf-cancellation { align-items: flex-start; color: #63377b; border-color: #ddc8eb; background: #f8f0fd; overflow-wrap: anywhere; }
 .wf-form-error { color: #922e2d; border-color: #edc8c5; background: #fff3f3; }
 
 .wf-dialog {
@@ -1279,6 +1291,66 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
   pointer-events: none;
 }
 
+.notifications-button {
+  position: relative;
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  color: #344962;
+  border: 1px solid var(--fs-line);
+  border-radius: .52rem;
+  background: var(--fs-white);
+}
+
+.notifications-button:hover { border-color: #a6b5c9; background: #f3f6fb; }
+.notifications-button .icon { width: 21px; height: 21px; }
+.notifications-count {
+  position: absolute;
+  inset: -6px -5px auto auto;
+  min-width: 20px;
+  padding: 1px 4px;
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 1rem;
+  background: #673583;
+  font-size: .67rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.pilot-notifications .wf-dialog-close { min-width: 44px; min-height: 44px; }
+.notifications-list {
+  display: grid;
+  gap: .6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notification-item {
+  display: grid;
+  gap: .36rem;
+  padding: .77rem .85rem;
+  border: 1px solid var(--fs-line);
+  border-radius: .65rem;
+  background: #fafbfc;
+  overflow-wrap: anywhere;
+}
+
+.notification-item.is-unread { border-color: #d9bee6; background: #fbf6fe; }
+.notification-title { color: #2b3b59; font-weight: 720; text-underline-offset: .16em; }
+.notification-title:hover { color: #673583; }
+.notification-meta { display: flex; flex-wrap: wrap; gap: .25rem .45rem; align-items: center; color: var(--fs-muted); font-size: .84rem; }
+.notification-unread, .notification-sample { padding: .08rem .45rem; border-radius: 1rem; font-size: .76rem; font-weight: 680; }
+.notification-unread { color: #673583; background: #f1e7fa; }
+.notification-sample { color: #714b1c; background: #fff3dc; }
+.notification-item p { margin: 0; }
+.notification-reason { color: #303e56; white-space: pre-wrap; }
+.notifications-read-all { justify-self: start; }
+
 @media (max-width: 600px) {
   #pilot-storage-status,
   .topbar-rule {
@@ -1294,6 +1366,8 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
   .topbar .topbar-path {
     gap: .45rem;
   }
+
+  .topbar .topbar-tools { gap: .45rem; }
 
   .topbar-current {
     font-size: .81rem;
@@ -1328,7 +1402,8 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
 
 @media print {
   .pilot-notice,
-  .pilot-storage-notice {
+  .pilot-storage-notice,
+  .pilot-notifications {
     display: none !important;
   }
 }
@@ -1346,6 +1421,8 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
     <symbol id="icon-pending" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l2.8 1.8"/></symbol>
     <symbol id="icon-ready" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.1 2.3 2.3 4.7-4.7"/></symbol>
     <symbol id="icon-closed" viewBox="0 0 24 24"><rect x="7.5" y="11.5" width="9" height="8.5" rx="1.5"/><path d="M9.5 11.5V8a2.5 2.5 0 0 1 5 0v3.5m-2.5 3.7v1.6"/></symbol>
+    <symbol id="icon-cancelled" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6m0-5.6-5.6 5.6"/></symbol>
+    <symbol id="icon-notifications" viewBox="0 0 24 24"><path d="M18 8.8a6 6 0 0 0-12 0c0 5-2 6.2-2 7.2h16c0-1-2-2.2-2-7.2ZM9.5 19.3a2.7 2.7 0 0 0 5 0"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.7"/><path d="m15 15 4 4"/></symbol>
     <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
@@ -1387,6 +1464,7 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
           <span id="pilot-storage-status" class="connection-status" role="status">On this device</span>
           <span class="topbar-rule" aria-hidden="true"></span>
           <button class="coord-access" type="button" data-action="backup" aria-label="Backups" title="Backups"><svg class="icon" aria-hidden="true"><use href="#icon-backup"/></svg><span>Backups</span></button>
+          <button id="notifications-button" class="notifications-button" type="button" data-action="notifications" aria-haspopup="dialog" aria-controls="notifications-dialog" aria-label="Notifications" title="Notifications" hidden><svg class="icon" aria-hidden="true"><use href="#icon-notifications"/></svg><span id="notifications-count" class="notifications-count" aria-hidden="true" hidden></span></button>
           <label class="profile-switch" for="profile-select">
             <span class="profile-switch-label">Profile</span>
             <span class="profile-switch-control">
@@ -1436,6 +1514,10 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
               <span class="metric-icon metric-closed"><svg class="icon" aria-hidden="true"><use href="#icon-closed"/></svg></span>
               <span class="metric-copy"><strong data-count="closed">0</strong><span>Closed</span></span>
             </button>
+            <button class="metric-card" type="button" data-filter="cancelled" aria-label="Show cancelled services">
+              <span class="metric-icon metric-cancelled"><svg class="icon" aria-hidden="true"><use href="#icon-cancelled"/></svg></span>
+              <span class="metric-copy"><strong data-count="cancelled">0</strong><span>Cancelled</span></span>
+            </button>
           </section>
 
           <section class="services-panel" id="services" aria-labelledby="services-title">
@@ -1457,6 +1539,7 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
                     <option value="pending">Pending Confirmation</option>
                     <option value="ready">Ready for Visit</option>
                     <option value="closed">Closed</option>
+                    <option value="cancelled">Cancelled</option>
                   </select>
                   <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
                 </label>
@@ -1476,6 +1559,18 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
     </div>
   </div>
 
+  <dialog id="notifications-dialog" class="wf-dialog pilot-notifications" aria-labelledby="notifications-heading" aria-describedby="notifications-help">
+    <div class="wf-dialog-content">
+      <div class="wf-dialog-heading">
+        <h2 id="notifications-heading">Notifications</h2>
+        <button id="notifications-close" class="wf-dialog-close" type="button" aria-label="Close notifications">×</button>
+      </div>
+      <p id="notifications-help">This inbox shows cancellations for the active profile in this browser. Notifications stay on this device.</p>
+      <p id="notifications-empty">No notifications for this profile yet.</p>
+      <ul id="notifications-list" class="notifications-list" hidden></ul>
+      <button id="notifications-read-all" class="wf-btn wf-btn-outline notifications-read-all" type="button" hidden>Mark all as read</button>
+    </div>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
   <noscript>Enable JavaScript to view and complete service records.</noscript>
   <script>
@@ -1559,6 +1654,7 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
         window: 'A survey from 13:00 to 14:30 is proposed. The active line will remain in production.',
         requirements: 'Hard hats and a construction escort are required at the proposed location. Survey access only.',
       },
+      cancellation: { role: 'customer', signedBy: 'Mateo Peña', reason: 'Facilities could not approve the construction-area permit. The relocation survey will be scheduled after the new route is approved.' },
       confirmations: ['draft', 'draft'],
     },
     {
@@ -1629,6 +1725,7 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
         window: 'The sanitation team will release DAIRY-02 for inspection from 14:00 to 15:30 before the next run.',
         requirements: 'Loose high-visibility garments are prohibited in the hygiene zone. QA must clear the line for production.',
       },
+      cancellation: { role: 'technician', signedBy: 'Nora Kim', reason: 'The assigned field technician was redirected to an urgent breakdown. Arol could not cover the approved inspection window.' },
       confirmations: ['confirmed', 'confirmed'], vest: false,
     },
     {
@@ -1643,6 +1740,7 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
         window: 'The trial is provisionally scheduled from 12:30 to 15:00, pending both closure lots being released.',
         requirements: 'Keep closure samples and trial bottles segregated and labeled for QA.',
       },
+      cancellation: { role: 'arol', signedBy: 'Jordan Wells', reason: 'The lightweight closure samples did not pass the supplier’s release checks. The trial will be rebooked once both approved lots are available.' },
       confirmations: ['draft', 'confirmed'],
     },
     {
@@ -1831,6 +1929,7 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
   function arolSection(scenario, confirmed, updatedAt) {
     const { equipment } = scenario;
     const data = {
+      ...(confirmed ? { assignedTechnician: scenario.technician } : {}),
       lineNumber: equipment.line,
       machineSerial: equipment.serial,
       leadFse: equipment.engineer,
@@ -1890,6 +1989,9 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
     const arol = arolSection(scenario, scenario.confirmations[1] === 'confirmed', timestamp(lastConfirmationDay, '16:00'));
     const customer = customerSection(scenario, index, timestamp(lastConfirmationDay, '17:00'));
     const technician = technicianSection(scenario);
+    const cancellation = scenario.cancellation
+      ? { ...scenario.cancellation, at: timestamp(-1, '19:15') }
+      : null;
     return {
       id: scenario.id,
       title: scenario.title,
@@ -1902,9 +2004,9 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
       time: scenario.time,
       timeZone: scenario.zone,
       scope: scenario.scope,
-      technician: scenario.technician,
+      ...(cancellation ? { cancellation } : {}),
       createdAt: timestamp(firstConfirmationDay - 5, '13:00'),
-      updatedAt: technician.updatedAt || customer.updatedAt,
+      updatedAt: cancellation?.at || technician.updatedAt || customer.updatedAt,
       sections: { sidel, arol, customer, technician },
     };
   });
@@ -2011,7 +2113,8 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
       .map(field => [field.key, visit[field.key]]));
   }
 
-  function statusOf(sections) {
+  function statusOf(sections, cancellation) {
+    if (cancellation) return 'cancelled';
     if (sections.technician.submitted) return 'closed';
     return confirmingRoles.every(role => sections[role]?.submitted) ? 'ready' : 'pending';
   }
@@ -2020,8 +2123,28 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
     return { data: {}, submitted: false, updatedAt: null };
   }
 
+  function readCancellationDetails(details) {
+    if (!knownKeys(details, ['signedBy', 'reason'])) fail(400, 'The cancellation details are invalid.');
+    const signedBy = typeof details.signedBy === 'string' ? details.signedBy.trim() : '';
+    const reason = typeof details.reason === 'string' ? details.reason.trim() : '';
+    if (!signedBy || signedBy.length > 120) fail(400, 'Enter a name of up to 120 characters.');
+    if (!reason || reason.length > 1000) fail(400, 'Enter a cancellation reason of up to 1,000 characters.');
+    return { signedBy, reason };
+  }
+
+  function readCancellation(visit) {
+    const { cancellation } = visit;
+    if (!knownKeys(cancellation, ['role', 'signedBy', 'reason', 'at']) ||
+        visit.status !== 'cancelled' || !roles.includes(cancellation.role) ||
+        !validTimestamp(cancellation.at) || cancellation.at !== visit.updatedAt) {
+      fail(400, 'The visit has invalid cancellation details.');
+    }
+    const { signedBy, reason } = readCancellationDetails({ signedBy: cancellation.signedBy, reason: cancellation.reason });
+    return { role: cancellation.role, signedBy, reason, at: cancellation.at };
+  }
+
   function validateVisit(visit) {
-    const metadata = ['id', 'createdAt', 'updatedAt', 'status', 'sections'];
+    const metadata = ['id', 'createdAt', 'updatedAt', 'status', 'sections', 'cancellation', 'technician'];
     const fields = schema.GENERAL_FIELDS.map(field => field.key);
     if (!knownKeys(visit, [...metadata, ...fields]) ||
         typeof visit.id !== 'string' || !visitId.test(visit.id) ||
@@ -2033,6 +2156,8 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
     const sections = {};
     const lacksCustomer = !Object.hasOwn(visit.sections, 'customer');
     const legacyClosed = lacksCustomer && visit.sections.technician?.submitted === true;
+    const legacyAssignment = Object.hasOwn(visit, 'technician') &&
+      normalize({ assignedTechnician: visit.technician }, schema.SECTION_FIELDS.arol, false).assignedTechnician;
     for (const role of roles) {
       if (role === 'customer' && lacksCustomer) {
         if (!legacyClosed) sections.customer = emptySection();
@@ -2045,8 +2170,11 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
             (!validTimestamp(item.updatedAt) || item.updatedAt < visit.createdAt || item.updatedAt > visit.updatedAt))) {
         fail(400, 'The ' + role + ' section contains invalid data.');
       }
+      const data = role === 'arol' && legacyAssignment && isObject(item.data) && !Object.hasOwn(item.data, 'assignedTechnician')
+        ? { ...item.data, assignedTechnician: legacyAssignment }
+        : item.data;
       sections[role] = {
-        data: normalize(item.data, schema.SECTION_FIELDS[role], item.submitted),
+        data: normalize(data, schema.SECTION_FIELDS[role], item.submitted),
         submitted: item.submitted,
         updatedAt: item.updatedAt
       };
@@ -2055,9 +2183,13 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
     if (sections.technician.submitted && !requiredConfirmations.every(role => sections[role].submitted)) {
       fail(400, 'The visit was closed before all required parties confirmed.');
     }
+    const cancellation = Object.hasOwn(visit, 'cancellation') ? readCancellation(visit) : null;
+    if (cancellation ? sections.technician.submitted : visit.status === 'cancelled') {
+      fail(400, 'The visit has inconsistent cancellation and closeout states.');
+    }
     return {
       ...general, id: visit.id, createdAt: visit.createdAt, updatedAt: visit.updatedAt,
-      status: statusOf(sections), sections
+      status: statusOf(sections, cancellation), sections, ...(cancellation ? { cancellation } : {})
     };
   }
 
@@ -2132,6 +2264,24 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
     };
   }
 
+  function nextUpdate(visit) {
+    return new Date(Math.max(Date.now(), +new Date(visit.updatedAt) + 1)).toISOString();
+  }
+
+  function canCancel(visit) {
+    if (!roles.includes(activeProfile) || !visit?.sections?.technician) return false;
+    const status = statusOf(visit.sections, visit.cancellation);
+    return status === 'pending' || status === 'ready';
+  }
+
+  function cancelVisit(visit, details) {
+    if (!roles.includes(activeProfile)) fail(403, 'Your profile cannot cancel visits.');
+    if (!canCancel(visit)) fail(409, 'Only pending or confirmed visits can be cancelled.');
+    const { signedBy, reason } = readCancellationDetails(details);
+    const at = nextUpdate(visit);
+    return { ...visit, updatedAt: at, status: 'cancelled', cancellation: { role: activeProfile, signedBy, reason, at } };
+  }
+
   function updateVisit(visit, { section, data, submit = false, expectedUpdatedAt } = {}) {
     const general = section === 'general';
     if ((!general && !roles.includes(section)) || typeof submit !== 'boolean') {
@@ -2139,6 +2289,7 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
     }
     if (!canEdit(section)) fail(403, 'Your profile cannot edit this section.');
     if (visit.status === 'closed') fail(409, 'This visit is already closed.');
+    if (visit.status === 'cancelled') fail(409, 'This visit has been cancelled.');
     const currentAt = general ? visit.updatedAt : visit.sections[section].updatedAt;
     if (expectedUpdatedAt !== undefined && expectedUpdatedAt !== currentAt) {
       fail(409, 'The section changed. Reopen the form before saving.');
@@ -2148,7 +2299,7 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
     if (section === 'technician' && submit && visit.status !== 'ready') {
       fail(409, 'Sidel, Arol, and the customer must confirm their forms before you can close the visit.');
     }
-    const updatedAt = new Date(Math.max(Date.now(), +new Date(visit.updatedAt) + 1)).toISOString();
+    const updatedAt = nextUpdate(visit);
     const sections = general
       ? Object.fromEntries(roles.map(role => [role, { ...visit.sections[role], submitted: false, updatedAt }]))
       : { ...visit.sections, [section]: { data: normalized, submitted: submit, updatedAt } };
@@ -2178,9 +2329,13 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
         return saveVisit(newVisit(body));
       }
     }
-    const match = /^\/visits\/(SV-[A-F0-9]{16})$/.exec(endpoint);
+    const match = /^\/visits\/(SV-[A-F0-9]{16})(\/cancel)?$/.exec(endpoint);
     const visit = match && visits.get(match[1]);
     if (!visit) fail(404, 'This visit could not be found in the pilot.');
+    if (match[2]) {
+      if (method === 'POST') return saveVisit(cancelVisit(visit, body));
+      fail(405, 'This action is unavailable in the pilot.');
+    }
     if (method === 'GET') return { role: activeProfile, visit: structuredClone(visit) };
     if (method === 'PATCH' && isObject(body)) return saveVisit(updateVisit(visit, body));
     fail(405, 'This action is unavailable in the pilot.');
@@ -2219,7 +2374,7 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
         report.added++;
       } else if (JSON.stringify(current) === JSON.stringify(visit)) {
         report.unchanged++;
-      } else if (current.createdAt === visit.createdAt && visit.updatedAt > current.updatedAt) {
+      } else if (current.status !== 'cancelled' && current.createdAt === visit.createdAt && visit.updatedAt > current.updatedAt) {
         merged.set(visit.id, visit);
         report.updated++;
       } else {
@@ -2236,11 +2391,642 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
     get profile() { return activeProfile; },
     setProfile,
     canEdit,
+    canCancel,
+    cancelVisit,
     get persistent() { return storage !== null; },
     exportBackup,
     previewImport: text => importRecords(text, false),
     importBackup: text => importRecords(text, true)
   });
+})();
+
+(() => {
+  const storageKey = 'field-service.pilot.notifications.v1';
+  const roleNames = { sidel: 'Sidel', arol: 'Arol', customer: 'Customer', technician: 'Technician' };
+  const dateFormatter = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+  const bell = document.getElementById('notifications-button');
+  const badge = document.getElementById('notifications-count');
+  const dialog = document.getElementById('notifications-dialog');
+  const close = document.getElementById('notifications-close');
+  const list = document.getElementById('notifications-list');
+  const empty = document.getElementById('notifications-empty');
+  const readAll = document.getElementById('notifications-read-all');
+  const realReads = new Set();
+  const sampleReads = new Set();
+  let activeProfile = 'administrator';
+  let items = [];
+
+  function loadReads() {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(storageKey));
+      if (!Array.isArray(saved)) return;
+      for (const key of saved) {
+        if (typeof key === 'string') realReads.add(key);
+      }
+    } catch {
+      // Read receipts remain available in memory when browser storage is unavailable.
+    }
+  }
+
+  function saveReads() {
+    loadReads();
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify([...realReads]));
+    } catch {
+      // Keep this session's read receipts even when the browser cannot save them.
+    }
+  }
+
+  function forProfile(records, sample) {
+    const results = [];
+    for (const visit of records) {
+      const cancellation = visit?.cancellation;
+      if (!cancellation || typeof visit.id !== 'string' || !Object.hasOwn(roleNames, cancellation.role) || cancellation.role === activeProfile) continue;
+      const date = new Date(cancellation.at);
+      if (!cancellation.at || !Number.isFinite(date.getTime())) continue;
+      results.push({ visit, cancellation, date, sample, key: JSON.stringify([activeProfile, visit.id, cancellation.at]) });
+    }
+    return results;
+  }
+
+  function isUnread(item) {
+    return !(item.sample ? sampleReads : realReads).has(item.key);
+  }
+
+  function markRead(entries) {
+    let changedReal = false;
+    for (const item of entries) {
+      if (!isUnread(item)) continue;
+      if (item.sample) sampleReads.add(item.key);
+      else {
+        realReads.add(item.key);
+        changedReal = true;
+      }
+    }
+    if (changedReal) saveReads();
+    render();
+  }
+
+  function element(tag, className, value) {
+    const result = document.createElement(tag);
+    if (className) result.className = className;
+    if (value) result.textContent = value;
+    return result;
+  }
+
+  function renderItem(item) {
+    const { visit, cancellation, date, sample } = item;
+    const unread = isUnread(item);
+    const row = element('li', unread ? 'notification-item is-unread' : 'notification-item');
+    const title = element('a', 'notification-title', visit.title || visit.id);
+    title.href = '#visit/' + encodeURIComponent(visit.id);
+    title.addEventListener('click', () => {
+      if (dialog.open) dialog.close();
+      markRead([item]);
+    });
+
+    const meta = element('div', 'notification-meta');
+    meta.append(element('span', 'status-badge status-cancelled', 'Cancelled'), element('span', '', visit.id));
+    if (sample) meta.append(element('span', 'notification-sample', 'Sample'));
+    if (unread) meta.append(element('span', 'notification-unread', 'Unread'));
+
+    const actor = element('p', 'notification-meta');
+    actor.append(element('span', '', `Cancelled by ${cancellation.signedBy} (${roleNames[cancellation.role]})`));
+    const when = element('time', '', dateFormatter.format(date));
+    when.dateTime = date.toISOString();
+    actor.append(when);
+    row.append(title, meta, actor, element('p', 'notification-reason', cancellation.reason));
+    return row;
+  }
+
+  function render() {
+    const unread = items.filter(isUnread).length;
+    const allowed = Object.hasOwn(roleNames, activeProfile);
+    bell.hidden = !allowed;
+    badge.hidden = !unread;
+    badge.textContent = unread > 99 ? '99+' : String(unread);
+    bell.setAttribute('aria-label', unread ? `Notifications (${unread} unread)` : 'Notifications');
+    if (!dialog.open) return;
+    list.replaceChildren(...items.map(renderItem));
+    list.hidden = !items.length;
+    empty.hidden = Boolean(items.length);
+    readAll.hidden = !unread;
+  }
+
+  function sync({ profile, visits = [], samples = [] }) {
+    if (profile !== activeProfile && dialog.open) dialog.close();
+    activeProfile = profile;
+    loadReads();
+    items = Object.hasOwn(roleNames, profile)
+      ? [...forProfile(visits, false), ...forProfile(samples, true)].sort((first, second) => second.date - first.date)
+      : [];
+    render();
+  }
+
+  function open() {
+    if (bell.hidden || dialog.open) return;
+    dialog.showModal();
+    render();
+    close.focus();
+  }
+
+  close.addEventListener('click', () => dialog.close());
+  readAll.addEventListener('click', () => {
+    markRead(items);
+    close.focus();
+  });
+  window.FIELD_SERVICE_NOTIFICATIONS = Object.freeze({ sync, open });
+})();
+
+(() => {
+  const PAGE_WIDTH = 612;
+  const PAGE_HEIGHT = 792;
+  const MARGIN = 44;
+  const BODY_WIDTH = PAGE_WIDTH - MARGIN * 2;
+  const BODY_BOTTOM = 734;
+  const TEXT_LINE = 14;
+  const COLORS = {
+    navy: '0.05 0.10 0.18',
+    navyLight: '0.10 0.17 0.27',
+    ink: '0.10 0.16 0.24',
+    muted: '0.33 0.40 0.48',
+    light: '0.74 0.80 0.85',
+    paper: '1 1 1',
+    pale: '0.94 0.96 0.98',
+    divider: '0.88 0.91 0.94',
+    lime: '0.78 0.93 0.25',
+    cancelled: '0.40 0.22 0.49',
+    cancelledBg: '0.95 0.91 0.98',
+    warning: '0.54 0.23 0.10',
+    positive: '0.20 0.36 0.12',
+  };
+  const ROLES = {
+    sidel: 'Sidel', arol: 'Arol', customer: 'Customer', technician: 'Technician',
+  };
+  const STATUS = {
+    pending: 'Pending Confirmation',
+    ready: 'Ready for Visit',
+    closed: 'Closed',
+    cancelled: 'Cancelled',
+  };
+  const CONFIRMATIONS = ['sidel', 'arol', 'customer'];
+  const DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
+    year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
+  });
+  const STAMP_FORMAT = new Intl.DateTimeFormat('en-US', {
+    year: 'numeric', month: 'short', day: 'numeric',
+    hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+  });
+
+  // Helvetica glyph widths in PDF font units, ordered by printable ASCII.
+  const REGULAR_WIDTHS = [
+    278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
+    556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556,
+    1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
+    667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556,
+    333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
+    556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584,
+  ];
+  const BOLD_WIDTHS = [
+    278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278,
+    556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611,
+    975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778,
+    667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556,
+    333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611,
+    611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584,
+  ];
+  const WIN_ANSI = {
+    '€': 128, '‚': 130, 'ƒ': 131, '„': 132, '…': 133, '†': 134, '‡': 135, 'ˆ': 136,
+    '‰': 137, 'Š': 138, '‹': 139, 'Œ': 140, 'Ž': 142, '‘': 145, '’': 146, '“': 147,
+    '”': 148, '•': 149, '–': 150, '—': 151, '˜': 152, '™': 153, 'š': 154, '›': 155,
+    'œ': 156, 'ž': 158, 'Ÿ': 159,
+  };
+  const EXTRA_WIDTHS = {
+    '…': 1000, '—': 1000, '–': 556, '·': 278, '•': 350, '’': 222, '‘': 222,
+    '“': 333, '”': 333, '°': 400, 'æ': 889, 'Æ': 1000, 'Œ': 1000, 'œ': 944, 'ß': 611,
+  };
+
+  function supported(character) {
+    const code = character.codePointAt(0);
+    return (code >= 32 && code <= 126) || (code >= 160 && code <= 255) ||
+      Object.hasOwn(WIN_ANSI, character);
+  }
+
+  function cleanText(value) {
+    const normalized = String(value ?? '').normalize('NFC')
+      .replace(/\r\n?/g, '\n')
+      .replace(/[\t\u202f\u2009\u00a0]/g, ' ')
+      .replace(/[\u200b\u200c\u200d\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\u00ad]/g, '')
+      .replace(/\u2212/g, '-');
+    let result = '';
+    for (const character of normalized) {
+      if (character === '\n' || supported(character)) {
+        result += character;
+      } else if (character >= ' ') {
+        const plain = character.normalize('NFKD').replace(/\p{M}/gu, '');
+        result += plain && [...plain].every(supported) ? plain : '?';
+      }
+    }
+    return result;
+  }
+
+  function winAnsiHex(value) {
+    let result = '';
+    for (const character of value) {
+      const byte = WIN_ANSI[character] ?? character.charCodeAt(0);
+      result += byte.toString(16).padStart(2, '0');
+    }
+    return result;
+  }
+
+  function textWidth(value, size, bold) {
+    const widths = bold ? BOLD_WIDTHS : REGULAR_WIDTHS;
+    let units = 0;
+    for (const character of value) {
+      const ascii = character.normalize('NFD').charCodeAt(0) - 32;
+      units += EXTRA_WIDTHS[character] ?? widths[ascii] ?? 750;
+    }
+    return units * size / 1000;
+  }
+
+  function wrapText(value, width, size, bold = false) {
+    const lines = [];
+    for (const paragraph of cleanText(value).split('\n')) {
+      let line = '';
+      for (const word of paragraph.trim().split(/\s+/u)) {
+        if (!word) continue;
+        const candidate = line ? line + ' ' + word : word;
+        if (textWidth(candidate, size, bold) <= width) {
+          line = candidate;
+          continue;
+        }
+        if (line) lines.push(line);
+        line = '';
+        // Bound uninterrupted text such as file references and serial numbers.
+        for (const character of word) {
+          if (line && textWidth(line + character, size, bold) > width) {
+            lines.push(line);
+            line = '';
+          }
+          line += character;
+        }
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+
+  function ellipsis(value, width, size, bold) {
+    let line = value;
+    while (line && textWidth(line + '…', size, bold) > width) {
+      line = line.slice(0, -1);
+    }
+    return line + '…';
+  }
+
+  function dateLabel(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    return Number.isNaN(+date) ? value : DATE_FORMAT.format(date);
+  }
+
+  function timestampLabel(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    return Number.isNaN(+date) ? value : STAMP_FORMAT.format(date);
+  }
+
+  function hasValue(value, field) {
+    if (field.type === 'checkbox') return field.required ? value === true : typeof value === 'boolean';
+    return typeof value === 'string' ? value.trim() !== '' : value !== undefined && value !== null;
+  }
+
+  function displayValue(value, field, options) {
+    if (field.type === 'checkbox') return value ? 'Yes' : 'No';
+    if (field.type === 'date') return dateLabel(value);
+    return field.type === 'select' && Object.hasOwn(options, value) ? options[value] : value;
+  }
+
+  function sectionOf(visit, role) {
+    return visit.sections?.[role] || {};
+  }
+
+  function reportContent(visit, schema) {
+    const technician = sectionOf(visit, 'technician');
+    const historical = technician.submitted && !Object.hasOwn(visit.sections || {}, 'customer');
+    const confirmingRoles = historical ? CONFIRMATIONS.filter(role => role !== 'customer') : CONFIRMATIONS;
+    const confirmedCount = confirmingRoles.filter(role => sectionOf(visit, role).submitted).length;
+    const status = visit.cancellation ? 'cancelled' : technician.submitted ? 'closed' :
+      confirmedCount === confirmingRoles.length ? 'ready' : 'pending';
+    const roles = historical ? [...confirmingRoles, 'technician'] : [...CONFIRMATIONS, 'technician'];
+    const sections = [{ title: 'General details', fields: schema.GENERAL_FIELDS, data: visit }];
+    for (const role of roles) {
+      const section = sectionOf(visit, role);
+      const data = section.data || {};
+      const title = role === 'technician' ? 'Technician report' : ROLES[role] + ' form';
+      const historicalArol = historical && role === 'arol' && !data.assignedTechnician && visit.technician;
+      sections.push({
+        title,
+        fields: schema.SECTION_FIELDS[role],
+        data: historicalArol ? { ...data, assignedTechnician: visit.technician } : data,
+      });
+    }
+    for (const section of sections) {
+      section.required = section.fields.filter(field => field.required);
+      section.missing = section.required.filter(field => !hasValue(section.data[field.key], field));
+    }
+    const requiredCount = sections.reduce((total, section) => total + section.required.length, 0);
+    const missingCount = sections.reduce((total, section) => total + section.missing.length, 0);
+    return { historical, confirmedCount, confirmingRoles, status, sections, requiredCount, missingCount };
+  }
+
+  function drawText(page, value, x, baseline, { size = 10, bold = false, color = COLORS.ink } = {}) {
+    const content = cleanText(value).replace(/\n/g, ' ');
+    if (content) {
+      page.push('BT /' + (bold ? 'F2' : 'F1') + ' ' + size + ' Tf ' + color + ' rg 1 0 0 1 ' +
+        x + ' ' + (PAGE_HEIGHT - baseline) + ' Tm <' + winAnsiHex(content) + '> Tj ET');
+    }
+  }
+
+  function drawBox(page, x, top, width, height, color) {
+    page.push(color + ' rg ' + x + ' ' + (PAGE_HEIGHT - top - height) + ' ' + width + ' ' + height + ' re f');
+  }
+
+  function drawRule(page, x, top, width, color = COLORS.divider) {
+    drawBox(page, x, top, width, 0.5, color);
+  }
+
+  function firstLine(value, width, size, bold = false) {
+    const lines = wrapText(value, width, size, bold);
+    return lines.length > 1 ? ellipsis(lines[0], width, size, bold) : lines[0];
+  }
+
+  function makeLayout(visit, status, generatedAt) {
+    const pages = [];
+    let page;
+    let top;
+    const title = visit.title || 'Service visit';
+    const identifier = visit.id || 'Service visit';
+
+    function newPage() {
+      page = [];
+      pages.push(page);
+      const first = pages.length === 1;
+      const headerHeight = first ? 147 : 68;
+      drawBox(page, 0, 0, PAGE_WIDTH, headerHeight, COLORS.navy);
+      drawBox(page, MARGIN, 23, 16, 3, COLORS.lime);
+      drawText(page, 'FIELD SERVICE', MARGIN + 23, 28, { size: 10, bold: true, color: COLORS.paper });
+      drawText(page, 'SIDEL  /  AROL', MARGIN + 113, 28, { size: 9, color: COLORS.light });
+
+      const statusText = STATUS[status].toUpperCase();
+      const statusWidth = Math.ceil(textWidth(statusText, 8, true)) + 18;
+      const chipX = PAGE_WIDTH - MARGIN - statusWidth;
+      const chipColor = status === 'cancelled' ? COLORS.cancelledBg : COLORS.lime;
+      drawBox(page, chipX, 16, statusWidth, 20, chipColor);
+      drawText(page, statusText, chipX + 9, 29, {
+        size: 8, bold: true, color: status === 'cancelled' ? COLORS.cancelled : COLORS.navy,
+      });
+
+      if (first) {
+        drawText(page, 'SERVICE VISIT REPORT', MARGIN, 54, { size: 9, bold: true, color: COLORS.light });
+        const lines = wrapText(title, BODY_WIDTH - 4, 24, true);
+        drawText(page, lines[0], MARGIN, 83, { size: 24, bold: true, color: COLORS.paper });
+        if (lines.length > 1) {
+          const titleLine = lines.length > 2 ? ellipsis(lines[1], BODY_WIDTH - 4, 24, true) : lines[1];
+          drawText(page, titleLine, MARGIN, 109, { size: 24, bold: true, color: COLORS.paper });
+        }
+        const meta = [identifier, visit.client, visit.plant].filter(Boolean).join('  ·  ');
+        drawText(page, firstLine(meta, BODY_WIDTH - 4, 10), MARGIN, 131, { size: 10, color: COLORS.light });
+      } else {
+        const meta = identifier + '  ·  ' + title;
+        drawText(page, firstLine(meta, BODY_WIDTH, 10), MARGIN, 53, { size: 10, color: COLORS.light });
+      }
+      top = headerHeight + 19;
+    }
+
+    function ensure(height) {
+      if (top + height > BODY_BOTTOM) newPage();
+    }
+
+    function heading(value, detail = '') {
+      ensure(68);
+      drawBox(page, MARGIN, top, BODY_WIDTH, 27, COLORS.navyLight);
+      drawText(page, value, MARGIN + 10, top + 18, { size: 12, bold: true, color: COLORS.paper });
+      if (detail) {
+        const x = Math.floor(PAGE_WIDTH - MARGIN - 10 - textWidth(detail, 9, true));
+        drawText(page, detail, x, top + 17, { size: 9, bold: true, color: COLORS.light });
+      }
+      top += 36;
+    }
+
+    function subsection(value) {
+      ensure(49);
+      drawText(page, value.toUpperCase(), MARGIN + 4, top + 10, {
+        size: 8, bold: true, color: COLORS.muted,
+      });
+      top += 18;
+    }
+
+    function row(label, value, color = COLORS.ink) {
+      const labelWidth = 167;
+      const valueX = MARGIN + labelWidth + 11;
+      const valueWidth = BODY_WIDTH - labelWidth - 18;
+      const labelLines = wrapText(label, labelWidth - 12, 9.5, true);
+      const valueLines = wrapText(value, valueWidth, 10);
+      let offset = 0;
+      do {
+        const caption = offset ? wrapText(label + ' (continued)', labelWidth - 12, 9.5, true) : labelLines;
+        ensure(Math.max(caption.length, Math.min(2, valueLines.length - offset)) * TEXT_LINE + 8);
+        const available = Math.floor((BODY_BOTTOM - top - 8) / TEXT_LINE);
+        const take = Math.min(valueLines.length - offset, available);
+        for (const [index, line] of caption.entries()) {
+          drawText(page, line, MARGIN + 4, top + 11 + TEXT_LINE * index, {
+            size: 9.5, bold: true, color: COLORS.muted,
+          });
+        }
+        for (let index = 0; index < take; index++) {
+          drawText(page, valueLines[offset + index], valueX, top + 11 + TEXT_LINE * index, { color });
+        }
+        offset += take;
+        top += Math.max(caption.length, take) * TEXT_LINE + 7;
+        drawRule(page, MARGIN, top - 2, BODY_WIDTH);
+      } while (offset < valueLines.length);
+    }
+
+    function note(value, color = COLORS.muted) {
+      for (const line of wrapText(value, BODY_WIDTH - 16, 10)) {
+        ensure(17);
+        drawText(page, line, MARGIN + 4, top + 11, { color });
+        top += TEXT_LINE;
+      }
+      top += 8;
+    }
+
+    function space() {
+      top += 12;
+    }
+
+    function metrics(confirmedCount, confirmationCount, filledCount, requiredCount) {
+      const columns = [
+        ['CONFIRMATIONS', confirmedCount + ' of ' + confirmationCount, 'Parties confirmed'],
+        ['REQUIRED FIELDS', filledCount + ' of ' + requiredCount, 'Required fields filled'],
+      ];
+      drawBox(page, MARGIN, top, BODY_WIDTH, 67, COLORS.pale);
+      for (const [index, [label, value, detail]] of columns.entries()) {
+        const x = MARGIN + 12 + index * BODY_WIDTH / 2;
+        drawText(page, label, x, top + 16, { size: 9, bold: true, color: COLORS.muted });
+        drawText(page, value, x, top + 40, { size: 22, bold: true });
+        drawText(page, detail, x, top + 55, { size: 9, color: COLORS.muted });
+      }
+      top += 79;
+    }
+
+    function finish() {
+      const stamp = timestampLabel(generatedAt);
+      for (const [index, entry] of pages.entries()) {
+        drawRule(entry, MARGIN, 750, BODY_WIDTH);
+        drawText(entry, 'Generated ' + stamp, MARGIN, 765, { size: 8, color: COLORS.muted });
+        const count = 'Page ' + (index + 1) + ' of ' + pages.length;
+        const counterX = Math.floor(PAGE_WIDTH - MARGIN - textWidth(count, 8, true));
+        drawText(entry, count, counterX, 765, { size: 8, bold: true, color: COLORS.muted });
+      }
+      return pages;
+    }
+
+    newPage();
+    return { heading, subsection, row, note, space, metrics, finish };
+  }
+
+  function confirmationDetail(section) {
+    if (section.submitted) return section.data?.confirmedBy ? 'Confirmed by ' + section.data.confirmedBy : 'Confirmed';
+    return section.updatedAt ? 'Awaiting confirmation · Draft saved' : 'Awaiting confirmation';
+  }
+
+  function withTimestamp(detail, value) {
+    return value ? detail + ' · ' + timestampLabel(value) : detail;
+  }
+
+  function describeConfirmations(report, visit, historical) {
+    report.heading('Confirmation status');
+    for (const role of CONFIRMATIONS) {
+      if (role === 'customer' && historical) {
+        report.row(ROLES[role], 'Historical service · Customer confirmation tracking began later');
+        continue;
+      }
+      const section = sectionOf(visit, role);
+      report.row(ROLES[role], withTimestamp(confirmationDetail(section), section.updatedAt),
+        section.submitted ? COLORS.positive : COLORS.muted);
+    }
+    const technician = sectionOf(visit, 'technician');
+    const technicianStatus = technician.submitted ? 'Service closed' : technician.updatedAt ? 'Report draft saved' : 'Report awaiting completion';
+    report.row(ROLES.technician, withTimestamp(technicianStatus, technician.updatedAt));
+    report.space();
+  }
+
+  function describeCancellation(report, cancellation) {
+    report.heading('Cancellation');
+    report.row('Signed by', cancellation.signedBy);
+    report.row('Role', ROLES[cancellation.role] || cancellation.role);
+    report.row('Cancelled on', timestampLabel(cancellation.at));
+    report.row('Reason', cancellation.reason, COLORS.warning);
+    report.space();
+  }
+
+  function describeMissing(report, sections, missingCount) {
+    report.heading('Missing required fields', missingCount + ' missing');
+    if (!missingCount) report.note('All required fields are filled.');
+    for (const section of sections) {
+      if (section.missing.length) {
+        report.row(section.title, section.missing.map(field => field.label).join('\n'), COLORS.warning);
+      }
+    }
+    report.space();
+  }
+
+  function describeSection(report, section, options) {
+    const count = section.required.length;
+    report.heading(section.title, (count - section.missing.length) + ' of ' + count + ' required fields filled');
+    const filled = section.fields.filter(field => hasValue(section.data[field.key], field));
+    if (!filled.length) report.note('No field values recorded.');
+    let group;
+    for (const field of filled) {
+      if (field.group && field.group !== group) {
+        group = field.group;
+        report.subsection(group);
+      }
+      report.row(field.label, displayValue(section.data[field.key], field, options));
+    }
+    const blankOptional = section.fields.filter(field => !field.required && !filled.includes(field));
+    if (blankOptional.length) {
+      report.row('Blank optional fields', blankOptional.map(field => field.label).join(' · '), COLORS.muted);
+    }
+    report.space();
+  }
+
+  function makePdf(pageCommands, title, generatedAt) {
+    const objects = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+    ];
+    const pageIds = [];
+    for (const commands of pageCommands) {
+      const pageId = objects.length + 1;
+      const stream = commands.join('\n') + '\n';
+      pageIds.push(pageId + ' 0 R');
+      objects.push(
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PAGE_WIDTH + ' ' + PAGE_HEIGHT +
+          '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (pageId + 1) + ' 0 R >>',
+        '<< /Length ' + stream.length + ' >>\nstream\n' + stream + 'endstream',
+      );
+    }
+    objects[1] = '<< /Type /Pages /Count ' + pageIds.length + ' /Kids [' + pageIds.join(' ') + '] >>';
+    const safeTitle = cleanText(title).replace(/\n/g, ' ');
+    const pdfDate = generatedAt.toISOString().slice(0, 19).replace(/\D/g, '') + 'Z';
+    const infoId = objects.push('<< /Title <' + winAnsiHex(safeTitle) +
+      '> /Creator (Field Service) /CreationDate (D:' + pdfDate + ') >>');
+
+    // All serialized characters are ASCII, so string lengths equal byte offsets.
+    let file = '%PDF-1.4\n';
+    const xref = ['0000000000 65535 f \n'];
+    for (const [index, object] of objects.entries()) {
+      xref.push(String(file.length).padStart(10, '0') + ' 00000 n \n');
+      file += (index + 1) + ' 0 obj\n' + object + '\nendobj\n';
+    }
+    const start = file.length;
+    file += 'xref\n0 ' + xref.length + '\n' + xref.join('') + 'trailer\n<< /Size ' + xref.length +
+      ' /Root 1 0 R /Info ' + infoId + ' 0 R >>\nstartxref\n' + start + '\n%%EOF\n';
+    return new TextEncoder().encode(file);
+  }
+
+  function create(visit, { GENERAL_FIELDS, SECTION_FIELDS, FIELD_OPTION_LABELS = {} }, generatedAt = new Date()) {
+    const content = reportContent(visit, { GENERAL_FIELDS, SECTION_FIELDS });
+    const report = makeLayout(visit, content.status, generatedAt);
+    report.metrics(content.confirmedCount, content.confirmingRoles.length,
+      content.requiredCount - content.missingCount, content.requiredCount);
+    if (visit.cancellation) describeCancellation(report, visit.cancellation);
+    describeConfirmations(report, visit, content.historical);
+    describeMissing(report, content.sections, content.missingCount);
+    for (const section of content.sections) describeSection(report, section, FIELD_OPTION_LABELS);
+    return makePdf(report.finish(), 'Field Service · ' + (visit.id || visit.title || 'Visit report'), generatedAt);
+  }
+
+  function download(visit, schema) {
+    const pdf = create(visit, schema);
+    const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+    const anchor = document.createElement('a');
+    const id = String(visit.id || 'visit').replace(/[^a-zA-Z0-9_-]/g, '-');
+    anchor.href = url;
+    anchor.download = id + '-service-report.pdf';
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    return anchor.download;
+  }
+
+  window.FIELD_SERVICE_PDF = Object.freeze({ create, download });
 })();
 
 (function () {
@@ -2256,7 +3042,6 @@ const GENERAL_FIELDS = [
   { key: 'endDate', label: 'End date', type: 'date', group: 'Schedule' },
   { key: 'time', label: 'Start time', type: 'time', group: 'Schedule', required: true },
   { key: 'timeZone', label: 'Time zone', group: 'Schedule', placeholder: 'e.g., Central Mexico time' },
-  { key: 'technician', label: 'Assigned Arol field technician', group: 'Schedule', required: true },
 ];
 
 const SECTION_FIELDS = {
@@ -2283,6 +3068,7 @@ const SECTION_FIELDS = {
     { key: 'confirmedEmail', label: 'Confirmation contact email', type: 'email', group: 'Sidel confirmation', required: true },
   ],
   arol: [
+    { key: 'assignedTechnician', label: 'Assigned Arol field technician', group: 'Equipment', required: true, placeholder: 'Full name of the technician attending the visit' },
     { key: 'lineNumber', label: 'Line number or ID', group: 'Equipment', required: true },
     { key: 'machineSerial', label: 'Capper serial number', group: 'Equipment', required: true },
     { key: 'leadFse', label: 'Lead field service engineer', group: 'Equipment' },
@@ -2334,7 +3120,7 @@ const SECTIONS = [...CONFIRMATIONS, 'technician'];
 const CLOSE_BLOCKED = 'Sidel, Arol, and the customer must confirm before you can close the service.';
 const HISTORICAL_CONFIRMATION = 'This service closed before customer confirmation was part of the workflow.';
 const roleList = new Intl.ListFormat('en-US', { type: 'conjunction' });
-const STATUS = { pending: 'Pending Confirmation', ready: 'Ready for Visit', closed: 'Closed' };
+const STATUS = { pending: 'Pending Confirmation', ready: 'Ready for Visit', closed: 'Closed', cancelled: 'Cancelled' };
 const DASHBOARD_LABELS = { home: 'Overview', services: 'Services', samples: 'Sample Services' };
 const pilot = window.FIELD_SERVICE_PILOT;
 pilot.configure({ GENERAL_FIELDS, SECTION_FIELDS });
@@ -2377,11 +3163,16 @@ function sectionOf(visit, section) {
   return visit.sections?.[section] || { data: {}, submitted: false, updatedAt: null };
 }
 
+function assignedTechnician(visit) {
+  return sectionOf(visit, 'arol').data?.assignedTechnician || '';
+}
+
 function isHistoricalClose(visit) {
   return sectionOf(visit, 'technician').submitted && !Object.hasOwn(visit.sections || {}, 'customer');
 }
 
 function statusOf(visit) {
+  if (visit.cancellation) return 'cancelled';
   if (isHistoricalClose(visit)) return 'closed';
   if (!CONFIRMATIONS.every((section) => sectionOf(visit, section).submitted)) return 'pending';
   return sectionOf(visit, 'technician').submitted ? 'closed' : 'ready';
@@ -2396,7 +3187,8 @@ function canCreateVisit() {
 }
 
 function canEditVisit(visit, section) {
-  return statusOf(visit) !== 'closed' && pilot.canEdit(section);
+  const status = statusOf(visit);
+  return (status === 'pending' || status === 'ready') && pilot.canEdit(section);
 }
 
 function updateProfileControls() {
@@ -2451,6 +3243,14 @@ function dashboardItems() {
   return [...(showSamples ? state.samples : state.visits).values()];
 }
 
+function syncNotifications() {
+  window.FIELD_SERVICE_NOTIFICATIONS?.sync({
+    profile: pilot.profile,
+    visits: [...state.visits.values()],
+    samples: [...state.samples.values()],
+  });
+}
+
 function normalize(value) {
   return String(value ?? '').toLocaleLowerCase('en-US').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
@@ -2462,9 +3262,9 @@ function renderDashboard() {
   const query = normalize(state.search.trim());
   const filtered = visits.filter((visit) =>
     (state.filter === 'all' || statusOf(visit) === state.filter) &&
-    (!query || normalize([visit.id, visit.title, visit.plant, visit.city, visit.client, visit.technician].join(' ')).includes(query))
+    (!query || normalize([visit.id, visit.title, visit.plant, visit.city, visit.client, assignedTechnician(visit)].join(' ')).includes(query))
   );
-  const counts = { all: visits.length, pending: 0, ready: 0, closed: 0 };
+  const counts = { all: visits.length, pending: 0, ready: 0, closed: 0, cancelled: 0 };
   for (const visit of visits) counts[statusOf(visit)] += 1;
   document.querySelectorAll('[data-count]').forEach((element) => { element.textContent = counts[element.dataset.count] ?? 0; });
   document.querySelectorAll('[data-filter]').forEach((element) => {
@@ -2502,6 +3302,7 @@ async function loadDashboard() {
     const { visits } = await pilot.request('/visits');
     state.visits = new Map(visits.map((visit) => [visit.id, visit]));
     renderDashboard();
+    syncNotifications();
   } catch (error) {
     showToast(error.message);
   } finally {
@@ -2592,26 +3393,35 @@ async function showRoute() {
 
 function renderCreate() {
   $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="services">Back to services</button>' +
-    '<header class="wf-page-title"><div class="wf-eyebrow">Sidel</div><h1>New Service</h1><p>Enter the reason for the visit, the plant, the schedule, and the assigned technician. Then open the Sidel Form to confirm your part.</p></header>' +
+    '<header class="wf-page-title"><div class="wf-eyebrow">Sidel</div><h1>New Service</h1><p>Enter the reason for the visit, the plant, and the schedule. Then open the Sidel Form to confirm your part.</p></header>' +
     '<form class="wf-form" data-form="create" novalidate>' + groupFields(GENERAL_FIELDS, {}) + '<p class="wf-form-error" role="alert" hidden></p>' +
     '<div class="wf-actions"><button type="button" class="wf-btn wf-btn-outline" data-action="services">Cancel</button><button type="submit" class="wf-btn wf-btn-primary" value="create">Create service</button></div></form></div>';
 }
 
 function renderGuide() {
-  const backups = isAdministrator() ? '<button type="button" class="wf-btn wf-btn-primary" data-action="backup">Open backups</button>' : '';
   $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="home">Back to overview</button>' +
     '<header class="wf-page-title"><h1>Preparation Guide</h1><p>Use the Profile menu to try each role in this browser. All profiles can read the service brief.</p></header><div class="wf-guide">' +
-    guideCard('calendar', 'Sidel · Open the service', 'Enter the plant, schedule, assigned technician, and reason for the visit. Complete the Sidel Form with contacts, safety induction, and site coordination details.') +
-    guideCard('clipboard', 'Arol · Confirm the technical plan', 'Identify the line and capper, describe the work and symptoms, and confirm the tools, parts, and field support.') +
+    guideCard('calendar', 'Sidel · Open the service', 'Enter the plant, schedule, and reason for the visit. Complete the Sidel Form with contacts, safety induction, and site coordination details.') +
+    guideCard('clipboard', 'Arol · Confirm the technical plan', 'Assign the field technician, identify the line and capper, and confirm the scope, tools, parts, and field support.') +
     guideCard('pin', 'Customer · Confirm plant access', 'Confirm the on-site contact, entry instructions, production or access window, and any plant restrictions.') +
     guideCard('check', 'Technician · Prepare and close the visit', 'The Arol field technician reviews the brief and saves the pre-visit checklist. Once Sidel, Arol, and the customer confirm, the technician can submit the visit report and close the service.') +
     guideCard('download', 'Administrator · Review and back up services', 'Review the brief, progress, and each participant’s form. Export a JSON backup before switching browsers or moving the HTML file so you can recover your services.') +
-    '</div><div class="wf-actions"><a class="wf-btn wf-btn-outline wf-link-btn" href="#samples">Browse sample services</a>' + backups + '</div>' +
+    '</div><div class="wf-actions"><a class="wf-btn wf-btn-outline wf-link-btn" href="#samples">Browse sample services</a></div>' +
     guideCard('stack', 'For your IT team', 'A shared rollout across devices would require company sign-in, role-based permissions, shared storage, and a change history.') + '</div>';
 }
 
 function guideCard(symbol, title, copy) {
   return '<article class="wf-card wf-guide-card"><span class="wf-icon-block">' + icon(symbol) + '</span><div><h2>' + title + '</h2><p>' + copy + '</p></div></article>';
+}
+
+function cancellationNotice(visit) {
+  const cancellation = visit.cancellation;
+  if (!cancellation) return '';
+  const signer = escapeHtml(cancellation.signedBy);
+  const role = escapeHtml(ROLE_NAMES[cancellation.role] || cancellation.role);
+  const when = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeStyle: 'short', hourCycle: 'h23' }).format(new Date(cancellation.at));
+  return '<div class="wf-notice wf-cancellation">' + icon('warning') + '<div><strong>Service cancelled</strong><p>Signed by ' +
+    signer + ' (' + role + ') on ' + escapeHtml(when) + '.</p><p>' + escapeHtml(cancellation.reason) + '</p></div></div>';
 }
 
 function renderCurrent() {
@@ -2620,12 +3430,15 @@ function renderCurrent() {
   const section = route.section || 'summary';
   const label = visit.sample ? 'Sample visit' : 'Local visit';
   const back = visit.sample ? 'samples' : 'services';
-  const actions = section === 'summary' ? '<button type="button" class="wf-btn wf-btn-outline wf-print" data-action="print">' + icon('printer', 16) + ' Print service brief</button>' : '';
+  const download = '<button type="button" class="wf-btn wf-btn-outline" data-action="download-pdf">' + icon('download', 16) + ' Download PDF</button>';
+  const print = section === 'summary' ? '<button type="button" class="wf-btn wf-btn-outline wf-print" data-action="print">' + icon('printer', 16) + ' Print service brief</button>' : '';
+  const cancellation = pilot.canCancel(visit) ? '<button type="button" class="wf-btn wf-btn-outline wf-btn-danger" data-action="cancel-visit">Cancel service</button>' : '';
   const tabs = [['summary', 'Service Brief'], ['general', 'General Details'], ['sidel', 'Sidel Form'], ['arol', 'Arol Form'], ['customer', 'Customer Form'], ['technician', 'Technician Report']];
   $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="' + back + '">Back to ' + back + '</button>' +
     '<header class="wf-page-title wf-visit-title"><div><div class="wf-eyebrow">' + escapeHtml(visit.id) + ' <span>·</span> ' + label + '</div><h1>' + escapeHtml(visit.title) +
-    '</h1><p>' + escapeHtml([visit.client, visit.plant, visit.city].filter(Boolean).join(' · ')) + '</p></div><div class="wf-actions">' + statusBadge(visit) + actions + '</div></header>' +
+    '</h1><p>' + escapeHtml([visit.client, visit.plant, visit.city].filter(Boolean).join(' · ')) + '</p></div><div class="wf-actions">' + statusBadge(visit) + download + print + cancellation + '</div></header>' +
     (visit.sample ? '<div class="wf-notice wf-sample-note">' + icon('clipboard') + '<span>Use this sample to practice. Sample edits reset when you close or reload the app.</span></div>' : '') +
+    cancellationNotice(visit) +
     '<nav class="wf-tabs" aria-label="Service brief sections">' + tabs.map(([key, title]) => '<a href="' + visitHref(visit.id, key) + '"' +
       (section === key ? ' aria-current="page"' : '') + '>' + title + '</a>').join('') + '</nav>' +
     (section === 'summary' ? renderSummary(current) : renderSection(current, section)) + '</div>';
@@ -2684,7 +3497,9 @@ function renderSummary(current) {
   const t = tech.data || {};
   const pending = CONFIRMATIONS.filter((role) => !sectionOf(visit, role).submitted)
     .map((role) => role === 'customer' ? 'the customer' : ROLE_NAMES[role]);
-  const readiness = statusOf(visit) === 'closed' ? 'The technician closed this service.' :
+  const status = statusOf(visit);
+  const readiness = status === 'cancelled' ? 'This visit was cancelled. The service brief shows the information recorded before cancellation.' :
+    status === 'closed' ? 'The technician closed this service.' :
     pending.length ? 'Awaiting confirmation from ' + roleList.format(pending) + '.' :
     'Sidel, Arol, and the customer have confirmed. Review the brief before heading to the plant.';
   const address = s.address || visit.address;
@@ -2697,7 +3512,7 @@ function renderSummary(current) {
     '<article class="wf-card wf-overview"><dl class="wf-key-facts">' +
     groupFact('Schedule', escapeHtml(completeDate(visit)), 'calendar') +
     groupFact('Location', (address ? escapeHtml(address) + ' ' + mapLink : escapeHtml([visit.plant, visit.city].filter(Boolean).join(' · '))), 'pin') +
-    groupFact('Assigned technician', escapeHtml(visit.technician), 'clipboard') + '</dl><div class="wf-scope"><h3>Reason for visit and initial scope</h3><p>' + escapeHtml(visit.scope || 'To be determined.') + '</p></div></article>' +
+    groupFact('Assigned technician', escapeHtml(assignedTechnician(visit)), 'clipboard') + '</dl><div class="wf-scope"><h3>Reason for visit and initial scope</h3><p>' + escapeHtml(visit.scope || 'To be determined.') + '</p></div></article>' +
     '<div class="wf-data-grid">' +
     dataCard('pin', 'Sidel Details',
       fact('Intervention type', optionLabel(s.intervention)) + fact('IPM', phoneContact(s.ipmName, s.ipmCompany, s.ipmPhone), true) +
@@ -2734,10 +3549,11 @@ function renderSection(current, section) {
   const values = { ...info.data };
   if (section === 'sidel' && !values.address) values.address = visit.address || '';
   const title = general ? 'General Details' : section === 'technician' ? 'Technician Report' : ROLE_NAMES[section] + ' Form';
-  const closed = statusOf(visit) === 'closed';
+  const status = statusOf(visit);
   const editable = canEditVisit(visit, section);
   const owner = general ? ROLE_NAMES.sidel : ROLE_NAMES[section];
-  const message = closed ? 'This service is closed. The recorded details are read-only.' :
+  const message = status === 'cancelled' ? 'This service was cancelled. The recorded details are read-only.' :
+    status === 'closed' ? 'This service is closed. The recorded details are read-only.' :
     !editable ? 'Read-only in this profile. Switch to ' + owner + ' to edit this section.' :
     general ? 'Update the reason for the visit, the plant, or the schedule.' :
     section === 'technician' ? 'Save your checklist before heading to the plant and record the outcome after the visit.' :
@@ -2877,6 +3693,7 @@ async function saveCreate(data) {
   showToast('Service created. Open the Sidel Form to continue.');
   if (parseRoute().page === 'new') navigate(visitHref(visit.id));
   renderDashboard();
+  syncNotifications();
   updateStorageStatus();
 }
 
@@ -2920,6 +3737,7 @@ async function saveSection(current, section, data, confirm) {
     }
   }
   renderDashboard();
+  syncNotifications();
   updateStorageStatus();
 }
 
@@ -2937,6 +3755,66 @@ function openDialog(title, inner) {
   }
   activeDialog.innerHTML = '<div class="wf-dialog-content"><div class="wf-dialog-heading"><h2 id="dialog-heading">' + title + '</h2><button type="button" class="wf-dialog-close" data-action="close-dialog" aria-label="Close">×</button></div>' + inner + '</div>';
   if (!activeDialog.open) activeDialog.showModal();
+}
+
+function showCancellation() {
+  const visit = state.current?.visit;
+  if (!visit || !pilot.canCancel(visit)) return;
+  openDialog('Cancel service',
+    '<p>Enter your name and the reason for cancelling. The service will become read-only.</p>' +
+    '<form class="wf-form" data-form="cancel" data-id="' + escapeHtml(visit.id) + '" novalidate>' +
+    '<label class="wf-field"><span>Signed by</span><input type="text" name="signedBy" maxlength="120" required autocomplete="name"></label>' +
+    '<label class="wf-field"><span>Cancellation reason</span><textarea name="reason" rows="3" maxlength="1000" required></textarea></label>' +
+    '<p class="wf-form-error" role="alert" hidden></p><div class="wf-actions">' +
+    '<button type="button" class="wf-btn wf-btn-outline" data-action="close-dialog">Keep service</button>' +
+    '<button type="submit" class="wf-btn wf-btn-danger">Cancel service</button></div></form>');
+}
+
+async function submitCancellation(form) {
+  const current = state.current;
+  if (!current || current.visit.id !== form.dataset.id || !pilot.canCancel(current.visit)) {
+    validationError(form, 'This service cannot be cancelled in the current profile.');
+    return;
+  }
+  validationError(form);
+  try {
+    const signer = form.elements.namedItem('signedBy');
+    const reason = form.elements.namedItem('reason');
+    signer.removeAttribute('aria-invalid');
+    reason.removeAttribute('aria-invalid');
+    const details = { signedBy: signer.value.trim(), reason: reason.value.trim() };
+    if (!details.signedBy) invalidField(signer, 'Enter your name to sign the cancellation.');
+    if (!details.reason) invalidField(reason, 'Enter a cancellation reason.');
+    setFormBusy(form, true);
+    const { visit } = current;
+    const updated = visit.sample ? pilot.cancelVisit(visit, details) :
+      (await pilot.request('/visits/' + encodeURIComponent(visit.id) + '/cancel', { method: 'POST', body: details })).visit;
+    if (!updated?.cancellation) throw new Error('The service could not be cancelled.');
+    (visit.sample ? state.samples : state.visits).set(updated.id, updated);
+    if (activeDialog?.open && activeDialog.contains(form)) activeDialog.close();
+    if (state.current === current) navigate(visitHref(updated.id, 'summary'));
+    renderDashboard();
+    syncNotifications();
+    updateStorageStatus();
+    showToast('Service cancelled.');
+  } catch (error) {
+    validationError(form, error.message);
+  } finally {
+    if (form.getAttribute('aria-busy') === 'true') setFormBusy(form, false);
+  }
+}
+
+async function downloadServicePdf(button) {
+  const visit = state.current?.visit;
+  if (!visit) return;
+  button.disabled = true;
+  try {
+    await window.FIELD_SERVICE_PDF.download(visit, { GENERAL_FIELDS, SECTION_FIELDS, FIELD_OPTION_LABELS });
+  } catch {
+    showToast('The service PDF could not be downloaded.');
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function showBackup() {
@@ -3040,7 +3918,8 @@ function changeProfile(profile) {
     return;
   }
   updateProfileControls();
-  if (!isAdministrator() && activeDialog?.open) activeDialog.close();
+  syncNotifications();
+  if (activeDialog?.open) activeDialog.close();
   const route = parseRoute();
   if (route.page === 'visit' && route.id) {
     const section = isAdministrator() ? 'summary' : pilot.profile;
@@ -3078,6 +3957,9 @@ document.addEventListener('click', (event) => {
   } else if (action === 'backup') showBackup();
   else if (action === 'export-backup') exportBackup();
   else if (action === 'import-backup') importBackup();
+  else if (action === 'notifications') window.FIELD_SERVICE_NOTIFICATIONS?.open();
+  else if (action === 'cancel-visit') showCancellation();
+  else if (action === 'download-pdf') downloadServicePdf(control);
   else if (action === 'close-dialog') activeDialog?.close();
   else if (action === 'print') window.print();
 });
@@ -3092,6 +3974,10 @@ document.addEventListener('submit', async (event) => {
   if (!form) return;
   event.preventDefault();
   if (form.getAttribute('aria-busy') === 'true') return;
+  if (form.dataset.form === 'cancel') {
+    await submitCancellation(form);
+    return;
+  }
   const creating = form.dataset.form === 'create';
   const section = form.dataset.section;
   const current = state.current;
@@ -3131,6 +4017,7 @@ $('#status-filter')?.addEventListener('change', (event) => setFilter(event.targe
 window.addEventListener('hashchange', showRoute);
 updateStorageStatus();
 updateProfileControls();
+syncNotifications();
 showRoute();
 loadDashboard();
 

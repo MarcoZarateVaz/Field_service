@@ -99,7 +99,8 @@
       .map(field => [field.key, visit[field.key]]));
   }
 
-  function statusOf(sections) {
+  function statusOf(sections, cancellation) {
+    if (cancellation) return 'cancelled';
     if (sections.technician.submitted) return 'closed';
     return confirmingRoles.every(role => sections[role]?.submitted) ? 'ready' : 'pending';
   }
@@ -108,8 +109,28 @@
     return { data: {}, submitted: false, updatedAt: null };
   }
 
+  function readCancellationDetails(details) {
+    if (!knownKeys(details, ['signedBy', 'reason'])) fail(400, 'The cancellation details are invalid.');
+    const signedBy = typeof details.signedBy === 'string' ? details.signedBy.trim() : '';
+    const reason = typeof details.reason === 'string' ? details.reason.trim() : '';
+    if (!signedBy || signedBy.length > 120) fail(400, 'Enter a name of up to 120 characters.');
+    if (!reason || reason.length > 1000) fail(400, 'Enter a cancellation reason of up to 1,000 characters.');
+    return { signedBy, reason };
+  }
+
+  function readCancellation(visit) {
+    const { cancellation } = visit;
+    if (!knownKeys(cancellation, ['role', 'signedBy', 'reason', 'at']) ||
+        visit.status !== 'cancelled' || !roles.includes(cancellation.role) ||
+        !validTimestamp(cancellation.at) || cancellation.at !== visit.updatedAt) {
+      fail(400, 'The visit has invalid cancellation details.');
+    }
+    const { signedBy, reason } = readCancellationDetails({ signedBy: cancellation.signedBy, reason: cancellation.reason });
+    return { role: cancellation.role, signedBy, reason, at: cancellation.at };
+  }
+
   function validateVisit(visit) {
-    const metadata = ['id', 'createdAt', 'updatedAt', 'status', 'sections'];
+    const metadata = ['id', 'createdAt', 'updatedAt', 'status', 'sections', 'cancellation', 'technician'];
     const fields = schema.GENERAL_FIELDS.map(field => field.key);
     if (!knownKeys(visit, [...metadata, ...fields]) ||
         typeof visit.id !== 'string' || !visitId.test(visit.id) ||
@@ -121,6 +142,8 @@
     const sections = {};
     const lacksCustomer = !Object.hasOwn(visit.sections, 'customer');
     const legacyClosed = lacksCustomer && visit.sections.technician?.submitted === true;
+    const legacyAssignment = Object.hasOwn(visit, 'technician') &&
+      normalize({ assignedTechnician: visit.technician }, schema.SECTION_FIELDS.arol, false).assignedTechnician;
     for (const role of roles) {
       if (role === 'customer' && lacksCustomer) {
         if (!legacyClosed) sections.customer = emptySection();
@@ -133,8 +156,11 @@
             (!validTimestamp(item.updatedAt) || item.updatedAt < visit.createdAt || item.updatedAt > visit.updatedAt))) {
         fail(400, 'The ' + role + ' section contains invalid data.');
       }
+      const data = role === 'arol' && legacyAssignment && isObject(item.data) && !Object.hasOwn(item.data, 'assignedTechnician')
+        ? { ...item.data, assignedTechnician: legacyAssignment }
+        : item.data;
       sections[role] = {
-        data: normalize(item.data, schema.SECTION_FIELDS[role], item.submitted),
+        data: normalize(data, schema.SECTION_FIELDS[role], item.submitted),
         submitted: item.submitted,
         updatedAt: item.updatedAt
       };
@@ -143,9 +169,13 @@
     if (sections.technician.submitted && !requiredConfirmations.every(role => sections[role].submitted)) {
       fail(400, 'The visit was closed before all required parties confirmed.');
     }
+    const cancellation = Object.hasOwn(visit, 'cancellation') ? readCancellation(visit) : null;
+    if (cancellation ? sections.technician.submitted : visit.status === 'cancelled') {
+      fail(400, 'The visit has inconsistent cancellation and closeout states.');
+    }
     return {
       ...general, id: visit.id, createdAt: visit.createdAt, updatedAt: visit.updatedAt,
-      status: statusOf(sections), sections
+      status: statusOf(sections, cancellation), sections, ...(cancellation ? { cancellation } : {})
     };
   }
 
@@ -220,6 +250,24 @@
     };
   }
 
+  function nextUpdate(visit) {
+    return new Date(Math.max(Date.now(), +new Date(visit.updatedAt) + 1)).toISOString();
+  }
+
+  function canCancel(visit) {
+    if (!roles.includes(activeProfile) || !visit?.sections?.technician) return false;
+    const status = statusOf(visit.sections, visit.cancellation);
+    return status === 'pending' || status === 'ready';
+  }
+
+  function cancelVisit(visit, details) {
+    if (!roles.includes(activeProfile)) fail(403, 'Your profile cannot cancel visits.');
+    if (!canCancel(visit)) fail(409, 'Only pending or confirmed visits can be cancelled.');
+    const { signedBy, reason } = readCancellationDetails(details);
+    const at = nextUpdate(visit);
+    return { ...visit, updatedAt: at, status: 'cancelled', cancellation: { role: activeProfile, signedBy, reason, at } };
+  }
+
   function updateVisit(visit, { section, data, submit = false, expectedUpdatedAt } = {}) {
     const general = section === 'general';
     if ((!general && !roles.includes(section)) || typeof submit !== 'boolean') {
@@ -227,6 +275,7 @@
     }
     if (!canEdit(section)) fail(403, 'Your profile cannot edit this section.');
     if (visit.status === 'closed') fail(409, 'This visit is already closed.');
+    if (visit.status === 'cancelled') fail(409, 'This visit has been cancelled.');
     const currentAt = general ? visit.updatedAt : visit.sections[section].updatedAt;
     if (expectedUpdatedAt !== undefined && expectedUpdatedAt !== currentAt) {
       fail(409, 'The section changed. Reopen the form before saving.');
@@ -236,7 +285,7 @@
     if (section === 'technician' && submit && visit.status !== 'ready') {
       fail(409, 'Sidel, Arol, and the customer must confirm their forms before you can close the visit.');
     }
-    const updatedAt = new Date(Math.max(Date.now(), +new Date(visit.updatedAt) + 1)).toISOString();
+    const updatedAt = nextUpdate(visit);
     const sections = general
       ? Object.fromEntries(roles.map(role => [role, { ...visit.sections[role], submitted: false, updatedAt }]))
       : { ...visit.sections, [section]: { data: normalized, submitted: submit, updatedAt } };
@@ -266,9 +315,13 @@
         return saveVisit(newVisit(body));
       }
     }
-    const match = /^\/visits\/(SV-[A-F0-9]{16})$/.exec(endpoint);
+    const match = /^\/visits\/(SV-[A-F0-9]{16})(\/cancel)?$/.exec(endpoint);
     const visit = match && visits.get(match[1]);
     if (!visit) fail(404, 'This visit could not be found in the pilot.');
+    if (match[2]) {
+      if (method === 'POST') return saveVisit(cancelVisit(visit, body));
+      fail(405, 'This action is unavailable in the pilot.');
+    }
     if (method === 'GET') return { role: activeProfile, visit: structuredClone(visit) };
     if (method === 'PATCH' && isObject(body)) return saveVisit(updateVisit(visit, body));
     fail(405, 'This action is unavailable in the pilot.');
@@ -307,7 +360,7 @@
         report.added++;
       } else if (JSON.stringify(current) === JSON.stringify(visit)) {
         report.unchanged++;
-      } else if (current.createdAt === visit.createdAt && visit.updatedAt > current.updatedAt) {
+      } else if (current.status !== 'cancelled' && current.createdAt === visit.createdAt && visit.updatedAt > current.updatedAt) {
         merged.set(visit.id, visit);
         report.updated++;
       } else {
@@ -324,6 +377,8 @@
     get profile() { return activeProfile; },
     setProfile,
     canEdit,
+    canCancel,
+    cancelVisit,
     get persistent() { return storage !== null; },
     exportBackup,
     previewImport: text => importRecords(text, false),

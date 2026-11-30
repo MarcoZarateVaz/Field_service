@@ -9,7 +9,6 @@ export const GENERAL_FIELDS = [
   { key: 'endDate', label: 'End date', type: 'date', group: 'Schedule' },
   { key: 'time', label: 'Start time', type: 'time', group: 'Schedule', required: true },
   { key: 'timeZone', label: 'Time zone', group: 'Schedule', placeholder: 'e.g., Central Mexico time' },
-  { key: 'technician', label: 'Assigned Arol field technician', group: 'Schedule', required: true },
 ];
 
 export const SECTION_FIELDS = {
@@ -36,6 +35,7 @@ export const SECTION_FIELDS = {
     { key: 'confirmedEmail', label: 'Confirmation contact email', type: 'email', group: 'Sidel confirmation', required: true },
   ],
   arol: [
+    { key: 'assignedTechnician', label: 'Assigned Arol field technician', group: 'Equipment', required: true, placeholder: 'Full name of the technician attending the visit' },
     { key: 'lineNumber', label: 'Line number or ID', group: 'Equipment', required: true },
     { key: 'machineSerial', label: 'Capper serial number', group: 'Equipment', required: true },
     { key: 'leadFse', label: 'Lead field service engineer', group: 'Equipment' },

@@ -111,6 +111,66 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
   pointer-events: none;
 }
 
+.notifications-button {
+  position: relative;
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  color: #344962;
+  border: 1px solid var(--fs-line);
+  border-radius: .52rem;
+  background: var(--fs-white);
+}
+
+.notifications-button:hover { border-color: #a6b5c9; background: #f3f6fb; }
+.notifications-button .icon { width: 21px; height: 21px; }
+.notifications-count {
+  position: absolute;
+  inset: -6px -5px auto auto;
+  min-width: 20px;
+  padding: 1px 4px;
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 1rem;
+  background: #673583;
+  font-size: .67rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.pilot-notifications .wf-dialog-close { min-width: 44px; min-height: 44px; }
+.notifications-list {
+  display: grid;
+  gap: .6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notification-item {
+  display: grid;
+  gap: .36rem;
+  padding: .77rem .85rem;
+  border: 1px solid var(--fs-line);
+  border-radius: .65rem;
+  background: #fafbfc;
+  overflow-wrap: anywhere;
+}
+
+.notification-item.is-unread { border-color: #d9bee6; background: #fbf6fe; }
+.notification-title { color: #2b3b59; font-weight: 720; text-underline-offset: .16em; }
+.notification-title:hover { color: #673583; }
+.notification-meta { display: flex; flex-wrap: wrap; gap: .25rem .45rem; align-items: center; color: var(--fs-muted); font-size: .84rem; }
+.notification-unread, .notification-sample { padding: .08rem .45rem; border-radius: 1rem; font-size: .76rem; font-weight: 680; }
+.notification-unread { color: #673583; background: #f1e7fa; }
+.notification-sample { color: #714b1c; background: #fff3dc; }
+.notification-item p { margin: 0; }
+.notification-reason { color: #303e56; white-space: pre-wrap; }
+.notifications-read-all { justify-self: start; }
+
 @media (max-width: 600px) {
   #pilot-storage-status,
   .topbar-rule {
@@ -126,6 +186,8 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
   .topbar .topbar-path {
     gap: .45rem;
   }
+
+  .topbar .topbar-tools { gap: .45rem; }
 
   .topbar-current {
     font-size: .81rem;
@@ -160,7 +222,8 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
 
 @media print {
   .pilot-notice,
-  .pilot-storage-notice {
+  .pilot-storage-notice,
+  .pilot-notifications {
     display: none !important;
   }
 }
