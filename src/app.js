@@ -1,6 +1,6 @@
 import { FIELD_OPTION_LABELS, GENERAL_FIELDS, SECTION_FIELDS } from './form-schema.mjs';
 
-const ROLE_NAMES = { coordinator: 'Coordination', sidel: 'Sidel', arol: 'Arol', technician: 'Technician' };
+const ROLE_NAMES = { administrator: 'Administrator', sidel: 'Sidel', arol: 'Arol', technician: 'Technician' };
 const SECTIONS = ['sidel', 'arol', 'technician'];
 const STATUS = { pending: 'Pending Confirmation', ready: 'Ready for Visit', closed: 'Closed' };
 const DASHBOARD_LABELS = { home: 'Overview', services: 'Services', samples: 'Sample Services' };
@@ -48,6 +48,23 @@ function sectionOf(visit, section) {
 function statusOf(visit) {
   const confirmed = sectionOf(visit, 'sidel').submitted && sectionOf(visit, 'arol').submitted;
   return confirmed ? (sectionOf(visit, 'technician').submitted ? 'closed' : 'ready') : 'pending';
+}
+
+function isAdministrator() {
+  return pilot.profile === 'administrator';
+}
+
+function canEditVisit(visit, section) {
+  return statusOf(visit) !== 'closed' && pilot.canEdit(section);
+}
+
+function updateProfileControls() {
+  const select = $('#profile-select');
+  if (select) select.value = pilot.profile;
+  const administrator = isAdministrator();
+  document.querySelectorAll('[data-action="new"], [data-action="backup"]').forEach((control) => {
+    control.hidden = !administrator;
+  });
 }
 
 function dateLabel(value, short = false) {
@@ -202,7 +219,8 @@ async function showRoute() {
   window.scrollTo({ top: 0 });
   if (route.page === 'new') {
     switchPage('new', 'New Service');
-    renderCreate();
+    if (isAdministrator()) renderCreate();
+    else detailMessage('Switch to Administrator to create a service.');
     return;
   }
   if (route.page === 'guide') {
@@ -228,20 +246,20 @@ async function showRoute() {
 
 function renderCreate() {
   $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="services">Back to services</button>' +
-    '<header class="wf-page-title"><div class="wf-eyebrow">Coordination</div><h1>New Service</h1><p>Enter the reason for the visit, the plant, the schedule, and the assigned technician. Then open the service brief to complete the Sidel and Arol forms.</p></header>' +
+    '<header class="wf-page-title"><div class="wf-eyebrow">Administrator</div><h1>New Service</h1><p>Enter the reason for the visit, the plant, the schedule, and the assigned technician. Then switch profiles to complete the Sidel and Arol forms.</p></header>' +
     '<form class="wf-form" data-form="create" novalidate>' + groupFields(GENERAL_FIELDS, {}) + '<p class="wf-form-error" role="alert" hidden></p>' +
     '<div class="wf-actions"><button type="button" class="wf-btn wf-btn-outline" data-action="services">Cancel</button><button type="submit" class="wf-btn wf-btn-primary" value="create">Create service</button></div></form></div>';
 }
 
 function renderGuide() {
+  const backups = isAdministrator() ? '<button type="button" class="wf-btn wf-btn-primary" data-action="backup">Open backups</button>' : '';
   $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="home">Back to overview</button>' +
-    '<header class="wf-page-title"><h1>Preparation Guide</h1><p>Practice coordinating a service visit in this browser.</p></header><div class="wf-guide">' +
-    guideCard('calendar', 'Create a service', 'Enter the reason for the visit, the plant, the schedule, and the assigned technician. You can also start with a sample service.') +
-    guideCard('clipboard', 'Complete the Sidel and Arol forms', 'Open each company’s tab in the service brief. Sidel confirms contacts, site access, and safety requirements. Arol confirms the equipment, work scope, and tools.') +
-    guideCard('check', 'Prepare for and close the visit', 'Once both companies confirm, review the brief and complete your pre-visit checklist. After the visit, complete the technician report and close the service.') +
-    guideCard('download', 'Back up your work', 'This browser saves your services if it supports storage for local files. If you switch browsers or move the HTML file, your services may no longer appear. Export a JSON backup so you can restore them.') +
-    '</div><div class="wf-actions"><a class="wf-btn wf-btn-outline wf-link-btn" href="#samples">Browse sample services</a>' +
-    '<button type="button" class="wf-btn wf-btn-primary" data-action="backup">Open backups</button></div>' +
+    '<header class="wf-page-title"><h1>Preparation Guide</h1><p>Use the Profile menu to switch between Administrator, Sidel, Arol, and Technician. This pilot simulates each profile in the same browser. Everyone can read the service brief.</p></header><div class="wf-guide">' +
+    guideCard('calendar', 'Administrator · Create a service', 'Set the plant, schedule, assigned technician, and reason for the visit. You can also start with a sample service.') +
+    guideCard('clipboard', 'Sidel and Arol · Confirm their forms', 'Switch to Sidel to confirm contacts, access, and safety requirements. Then switch to Arol to confirm the equipment, work scope, tools, and parts.') +
+    guideCard('check', 'Technician · Prepare and close the visit', 'Review the brief and fill out the pre-visit checklist. Once both companies confirm, the Technician profile can submit the report and close the service.') +
+    guideCard('download', 'Administrator · Back up services', 'Export a JSON backup before switching browsers or moving the HTML file so you can restore your services.') +
+    '</div><div class="wf-actions"><a class="wf-btn wf-btn-outline wf-link-btn" href="#samples">Browse sample services</a>' + backups + '</div>' +
     guideCard('stack', 'For your IT team', 'A shared rollout across devices would require company sign-in, role-based permissions, shared storage, and a change history.') + '</div>';
 }
 
@@ -274,10 +292,11 @@ function workflowCard(current, section) {
   const filled = SECTION_FIELDS[section].filter((field) => field.required && info.data?.[field.key]).length;
   const required = SECTION_FIELDS[section].filter((field) => field.required).length;
   const roleSymbol = section === 'technician' ? icon('clipboard', 18) : names[section][0];
+  const action = canEditVisit(visit, section) ? (info.submitted ? 'Review' : 'Complete') : 'View';
   return '<article class="wf-card wf-stage"><div class="wf-stage-top"><span class="wf-stage-avatar wf-stage-' + section + '">' + roleSymbol + '</span><div><h3>' + names[section] + '</h3><p>' + descriptions[section] + '</p></div></div>' +
     '<div class="wf-stage-bottom"><span class="wf-stage-status' + (info.submitted ? ' is-confirmed' : '') + '">' +
     (info.submitted ? icon('check', 15) + ' ' + (section === 'technician' ? 'Closed' : 'Confirmed') : filled ? 'Draft · ' + filled + ' of ' + required : 'Not started') + '</span>' +
-    '<a href="' + visitHref(visit.id, section) + '" class="wf-stage-link">' + (info.submitted ? 'Review' : 'Complete') + '<span class="wf-visually-hidden"> ' + names[section] + '</span></a></div></article>';
+    '<a href="' + visitHref(visit.id, section) + '" class="wf-stage-link">' + action + '<span class="wf-visually-hidden"> ' + names[section] + '</span></a></div></article>';
 }
 
 function fact(label, value, html = false) {
@@ -354,19 +373,27 @@ function renderSection(current, section) {
   if (section === 'sidel' && !values.address) values.address = visit.address || '';
   const title = general ? 'General Details' : section === 'technician' ? 'Technician Report' : ROLE_NAMES[section] + ' Form';
   const closed = statusOf(visit) === 'closed';
-  const message = closed ? 'This service is closed. You can view the recorded details.' : general ? 'Update the reason for the visit, the plant, or the schedule.' : section === 'technician' ? 'Save your checklist before heading to the plant and record the outcome after the visit.' : 'Complete the required fields before confirming the service.';
+  const editable = canEditVisit(visit, section);
+  const owner = general ? ROLE_NAMES.administrator : ROLE_NAMES[section];
+  const message = closed ? 'This service is closed. The recorded details are read-only.' :
+    !editable ? 'Read-only in this profile. Switch to ' + owner + ' to edit this section.' :
+    general ? 'Update the reason for the visit, the plant, or the schedule.' :
+    section === 'technician' ? 'Save your checklist before heading to the plant and record the outcome after the visit.' :
+    'Complete the required fields before confirming the service.';
   const cannotClose = section === 'technician' && statusOf(visit) === 'pending';
-  const reconsider = general && !closed && ['sidel', 'arol'].some((role) => sectionOf(visit, role).submitted);
-  return '<section class="wf-block wf-section-form"><div class="wf-block-title"><div><h2>' + title + '</h2><p>' + message + '</p></div></div>' +
-    (info.submitted ? '<div class="wf-notice is-positive">' + icon('check') + '<span>' + escapeHtml(confirmedStamp(info, section === 'technician')) + '.</span></div>' : '') +
+  const reconsider = general && ['sidel', 'arol'].some((role) => sectionOf(visit, role).submitted);
+  const heading = '<section class="wf-block wf-section-form"><div class="wf-block-title"><div><h2>' + title + '</h2><p>' + message + '</p></div></div>' +
+    (info.submitted ? '<div class="wf-notice is-positive">' + icon('check') + '<span>' + escapeHtml(confirmedStamp(info, section === 'technician')) + '.</span></div>' : '');
+  if (!editable) return heading + '<div class="wf-form">' + groupFields(fields, info.data, true) + '</div></section>';
+  return heading +
     (reconsider ? '<div class="wf-notice">' + icon('warning') + '<span>Changing the general details requires Sidel and Arol to confirm again. Their previous answers are kept.</span></div>' : '') +
-    '<form class="wf-form" data-form="section" data-section="' + section + '" novalidate>' + groupFields(fields, closed ? info.data : values, closed) +
+    '<form class="wf-form" data-form="section" data-section="' + section + '" novalidate>' + groupFields(fields, values) +
     (cannotClose ? '<div class="wf-notice">' + icon('warning') + '<span>Sidel and Arol must confirm before you can close the service. You can save the report as a draft.</span></div>' : '') +
-    (closed ? '' : '<p class="wf-form-error" role="alert" hidden></p><div class="wf-actions">' +
+    '<p class="wf-form-error" role="alert" hidden></p><div class="wf-actions">' +
     (general ? '' : '<button type="submit" class="wf-btn wf-btn-outline" value="draft" ' + (info.submitted ? 'hidden' : '') + '>Save draft</button>') +
     '<button type="submit" class="wf-btn wf-btn-primary" value="confirm"' + (cannotClose ? ' disabled' : '') + '>' +
     (general ? 'Save changes' : section === 'technician' ? (info.submitted ? 'Update report' : 'Close service') : (info.submitted ? 'Update confirmation' : 'Confirm ' + ROLE_NAMES[section] + ' Form')) +
-    '</button></div>') + '</form></section>';
+    '</button></div></form></section>';
 }
 
 function groupFields(fields, data, disabled = false) {
@@ -481,10 +508,11 @@ function setFormBusy(form, busy) {
 }
 
 async function saveCreate(data) {
+  if (!isAdministrator()) throw new Error('Switch to Administrator to create a service.');
   const { visit } = await pilot.request('/visits', { method: 'POST', body: data });
   if (!visit?.id) throw new Error('The service could not be created.');
   state.visits.set(visit.id, visit);
-  showToast('Service created. Open the Sidel and Arol forms to continue.');
+  showToast('Service created. Switch profiles to complete the Sidel and Arol forms.');
   if (parseRoute().page === 'new') navigate(visitHref(visit.id));
   renderDashboard();
   updateStorageStatus();
@@ -508,6 +536,10 @@ function updateSample(visit, section, data, submit) {
 
 async function saveSection(current, section, data, confirm) {
   const { visit } = current;
+  if (!canEditVisit(visit, section)) throw new Error('This section is read-only in the current profile.');
+  if (section === 'technician' && confirm && statusOf(visit) === 'pending') {
+    throw new Error('Sidel and Arol must confirm before you can close the service.');
+  }
   const expectedUpdatedAt = section === 'general' ? visit.updatedAt : sectionOf(visit, section).updatedAt;
   const updated = visit.sample ? updateSample(visit, section, data, confirm) : (await pilot.request('/visits/' + encodeURIComponent(visit.id), {
     method: 'PATCH',
@@ -546,6 +578,7 @@ function openDialog(title, inner) {
 }
 
 function showBackup() {
+  if (!isAdministrator()) return;
   state.backupText = null;
   openDialog('Service Backups',
     '<p>Export a backup before changing browsers or moving this HTML file.</p>' +
@@ -575,6 +608,7 @@ function backupCounts(report) {
 }
 
 function exportBackup() {
+  if (!isAdministrator()) return;
   try {
     const backup = pilot.exportBackup();
     const url = URL.createObjectURL(new Blob([backup], { type: 'application/json' }));
@@ -592,6 +626,7 @@ function exportBackup() {
 }
 
 async function previewBackup(input) {
+  if (!isAdministrator() || !activeDialog?.contains(input)) return;
   const confirm = activeDialog.querySelector('[data-action="import-backup"]');
   confirm.hidden = true;
   state.backupText = null;
@@ -600,7 +635,7 @@ async function previewBackup(input) {
   if (!file) return;
   try {
     const contents = await file.text();
-    if (!activeDialog.open || !activeDialog.contains(input) || input.files?.[0] !== file) return;
+    if (!isAdministrator() || !activeDialog.open || !activeDialog.contains(input) || input.files?.[0] !== file) return;
     const report = pilot.previewImport(contents);
     state.backupText = contents;
     confirm.hidden = !report.added && !report.updated;
@@ -611,7 +646,7 @@ async function previewBackup(input) {
 }
 
 async function importBackup() {
-  if (!state.backupText) return;
+  if (!isAdministrator() || !state.backupText) return;
   try {
     const result = pilot.importBackup(state.backupText);
     state.backupText = null;
@@ -631,6 +666,29 @@ function setFilter(filter, scroll = false) {
   state.filter = filter;
   renderDashboard();
   if (scroll) $('#services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function changeProfile(profile) {
+  if (profile === pilot.profile) return;
+  try {
+    pilot.setProfile(profile);
+  } catch (error) {
+    updateProfileControls();
+    showToast(error.message);
+    return;
+  }
+  updateProfileControls();
+  if (!isAdministrator() && activeDialog?.open) activeDialog.close();
+  const route = parseRoute();
+  if (route.page === 'visit' && route.id) {
+    const section = isAdministrator() ? 'summary' : pilot.profile;
+    navigate(visitHref(route.id, section));
+  } else if (route.page === 'new' && !isAdministrator()) {
+    navigate('#home');
+  } else if (route.page === 'guide') {
+    renderGuide();
+  }
+  showToast('Active profile: ' + ROLE_NAMES[pilot.profile] + '.');
 }
 
 document.addEventListener('click', (event) => {
@@ -662,7 +720,8 @@ document.addEventListener('click', (event) => {
 });
 
 document.addEventListener('change', (event) => {
-  if (event.target.id === 'backup-file') previewBackup(event.target);
+  if (event.target.id === 'profile-select') changeProfile(event.target.value);
+  else if (event.target.id === 'backup-file') previewBackup(event.target);
 });
 
 document.addEventListener('submit', async (event) => {
@@ -673,7 +732,14 @@ document.addEventListener('submit', async (event) => {
   const creating = form.dataset.form === 'create';
   const section = form.dataset.section;
   const current = state.current;
-  if (!creating && (!current || statusOf(current.visit) === 'closed')) return;
+  if (creating && !isAdministrator()) {
+    validationError(form, 'Switch to Administrator to create a service.');
+    return;
+  }
+  if (!creating && (!current || !canEditVisit(current.visit, section))) {
+    validationError(form, 'This section is read-only in the current profile.');
+    return;
+  }
   const general = creating || section === 'general';
   const confirm = general || event.submitter?.value !== 'draft';
   const fields = general ? GENERAL_FIELDS : SECTION_FIELDS[section];
@@ -701,5 +767,6 @@ $('#service-search')?.addEventListener('input', (event) => {
 $('#status-filter')?.addEventListener('change', (event) => setFilter(event.target.value));
 window.addEventListener('hashchange', showRoute);
 updateStorageStatus();
+updateProfileControls();
 showRoute();
 loadDashboard();

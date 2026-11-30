@@ -7,6 +7,7 @@
   let storage = null;
   let schema = null;
   let visits = new Map();
+  let activeProfile = 'administrator';
 
   try {
     const browserStorage = window.localStorage;
@@ -20,6 +21,19 @@
 
   function fail(status, message) {
     throw Object.assign(new Error(message), { status });
+  }
+
+  function setProfile(role) {
+    if (role !== 'administrator' && !roles.includes(role)) fail(400, 'Select a valid profile.');
+    activeProfile = role;
+  }
+
+  function canEdit(section) {
+    return section === (activeProfile === 'administrator' ? 'general' : activeProfile);
+  }
+
+  function requireAdministrator(message) {
+    if (activeProfile !== 'administrator') fail(403, message);
   }
 
   function isObject(value) {
@@ -198,6 +212,7 @@
     if ((!general && !roles.includes(section)) || typeof submit !== 'boolean') {
       fail(400, 'Select a valid section of the visit.');
     }
+    if (!canEdit(section)) fail(403, 'Your profile cannot edit this section.');
     if (visit.status === 'closed') fail(409, 'This visit is already closed.');
     const currentAt = general ? visit.updatedAt : visit.sections[section].updatedAt;
     if (expectedUpdatedAt !== undefined && expectedUpdatedAt !== currentAt) {
@@ -222,7 +237,7 @@
     const next = new Map(visits);
     next.set(visit.id, visit);
     persist(next);
-    return { role: 'coordinator', visit: structuredClone(visit) };
+    return { role: activeProfile, visit: structuredClone(visit) };
   }
 
   async function request(endpoint, { method = 'GET', body } = {}) {
@@ -233,23 +248,28 @@
         const sorted = [...visits.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
         return { visits: structuredClone(sorted) };
       }
-      if (method === 'POST') return saveVisit(newVisit(body));
+      if (method === 'POST') {
+        requireAdministrator('Only the administrator can create a visit.');
+        return saveVisit(newVisit(body));
+      }
     }
     const match = /^\/visits\/(SV-[A-F0-9]{16})$/.exec(endpoint);
     const visit = match && visits.get(match[1]);
     if (!visit) fail(404, 'This visit could not be found in the pilot.');
-    if (method === 'GET') return { role: 'coordinator', visit: structuredClone(visit) };
+    if (method === 'GET') return { role: activeProfile, visit: structuredClone(visit) };
     if (method === 'PATCH' && isObject(body)) return saveVisit(updateVisit(visit, body));
     fail(405, 'This action is unavailable in the pilot.');
   }
 
   function exportBackup() {
+    requireAdministrator('Only the administrator can export backups.');
     ensureConfig();
     refresh();
     return encodeBackup(visits, 2);
   }
 
   function importRecords(text, commit) {
+    requireAdministrator('Only the administrator can import backups.');
     ensureConfig();
     refresh();
     const incoming = decodeBackup(text);
@@ -288,6 +308,9 @@
   window.FIELD_SERVICE_PILOT = Object.freeze({
     configure,
     request,
+    get profile() { return activeProfile; },
+    setProfile,
+    canEdit,
     get persistent() { return storage !== null; },
     exportBackup,
     previewImport: text => importRecords(text, false),

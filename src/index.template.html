@@ -59,16 +59,28 @@
         <div class="topbar-tools">
           <span id="pilot-storage-status" class="connection-status" role="status">On this device</span>
           <span class="topbar-rule" aria-hidden="true"></span>
-          <button class="coord-access" type="button" data-action="backup"><svg class="icon" aria-hidden="true"><use href="#icon-backup"/></svg><span>Backups</span></button>
+          <button class="coord-access" type="button" data-action="backup" aria-label="Backups" title="Backups"><svg class="icon" aria-hidden="true"><use href="#icon-backup"/></svg><span>Backups</span></button>
+          <label class="profile-switch" for="profile-select">
+            <span class="profile-switch-label">Profile</span>
+            <span class="profile-switch-control">
+              <select id="profile-select">
+                <option value="administrator" selected>Administrator</option>
+                <option value="sidel">Sidel</option>
+                <option value="arol">Arol</option>
+                <option value="technician">Technician</option>
+              </select>
+              <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+            </span>
+          </label>
         </div>
       </header>
 
       <main id="main-content" class="main-content" tabindex="-1">
         <aside class="pilot-notice" aria-label="About this pilot">
           <strong>Local pilot</strong>
-          <span>Try all three roles in the same browser. Open <b>Backups</b> to save or transfer your service visits.</span>
+          <span>Use the <b>Profile</b> menu to try each role. Service records stay in this browser.</span>
         </aside>
-        <p id="pilot-storage-notice" class="pilot-storage-notice" role="alert" hidden>This browser could not save your data. Export a backup before closing this page.</p>
+        <p id="pilot-storage-notice" class="pilot-storage-notice" role="alert" hidden>This browser could not save your data. Use Backups under Administrator before closing this page.</p>
         <div id="dashboard">
           <section class="hero" aria-labelledby="dashboard-title">
             <div class="hero-content">
