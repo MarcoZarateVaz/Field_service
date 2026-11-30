@@ -4,9 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f1a31">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Field Service">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="description" content="A local pilot for planning and confirming Sidel and Arol service visits.">
-  <title>Field Service · Local Pilot</title>
+  <meta name="field-service-version" content="0.8">
+  <title>Field Service 0.8 · Local Pilot</title>
   <!-- PILOT_STYLES -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -21,6 +28,7 @@
     <symbol id="icon-closed" viewBox="0 0 24 24"><rect x="7.5" y="11.5" width="9" height="8.5" rx="1.5"/><path d="M9.5 11.5V8a2.5 2.5 0 0 1 5 0v3.5m-2.5 3.7v1.6"/></symbol>
     <symbol id="icon-cancelled" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6m0-5.6-5.6 5.6"/></symbol>
     <symbol id="icon-notifications" viewBox="0 0 24 24"><path d="M18 8.8a6 6 0 0 0-12 0c0 5-2 6.2-2 7.2h16c0-1-2-2.2-2-7.2ZM9.5 19.3a2.7 2.7 0 0 0 5 0"/></symbol>
+    <symbol id="icon-install-app" viewBox="0 0 24 24"><path d="M12 4v10m-3.5-3.5L12 14l3.5-3.5M5 15.5v4h14v-4"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.7"/><path d="m15 15 4 4"/></symbol>
     <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
@@ -41,14 +49,21 @@
         <button class="nav-item" type="button" data-action="services" title="Services">
           <svg class="icon" aria-hidden="true"><use href="#icon-services"/></svg><span>Services</span>
         </button>
-        <button class="nav-item" type="button" data-action="guide" title="Preparation Guide">
-          <svg class="icon" aria-hidden="true"><use href="#icon-guide"/></svg><span>Preparation Guide</span>
+        <button class="nav-item" type="button" data-action="guide" aria-label="Preparation Guide" title="Preparation Guide">
+          <svg class="icon" aria-hidden="true"><use href="#icon-guide"/></svg><span class="pilot-guide-long">Preparation Guide</span><span class="pilot-guide-short" aria-hidden="true">Guide</span>
+        </button>
+        <button class="nav-item pilot-install-mobile" type="button" data-install-open aria-haspopup="dialog" aria-controls="install-dialog" aria-label="Install App" title="Install App">
+          <svg class="icon" aria-hidden="true"><use href="#icon-install-app"/></svg><span>Install</span>
         </button>
       </nav>
 
       <div class="sidebar-footer pilot-sidebar">
         <div class="pilot-sidebar-heading">Local pilot</div>
         <p>Complete forms and save service visits in this browser.</p>
+        <button class="install-button pilot-install-desktop" type="button" data-install-open aria-haspopup="dialog" aria-controls="install-dialog" aria-label="Install App" title="Install App">
+          <span class="install-icon"><svg class="icon" aria-hidden="true"><use href="#icon-install-app"/></svg></span>
+          <span class="install-text"><strong>Install App</strong></span>
+        </button>
       </div>
     </aside>
 
@@ -157,6 +172,20 @@
     </div>
   </div>
 
+  <dialog id="install-dialog" class="wf-dialog pilot-install-dialog" aria-labelledby="install-title" aria-describedby="install-description">
+    <div class="wf-dialog-content">
+      <div class="wf-dialog-heading">
+        <h2 id="install-title">Install Field Service</h2>
+        <button id="install-close" class="wf-dialog-close" type="button" aria-label="Close installation instructions">×</button>
+      </div>
+      <p id="install-description"></p>
+      <ol id="install-steps" class="pilot-install-steps" hidden></ol>
+      <div id="install-actions" class="wf-actions" hidden>
+        <button id="install-confirm" class="wf-btn wf-btn-primary" type="button">Install App</button>
+      </div>
+      <p id="install-status" class="pilot-install-status" role="status" hidden></p>
+    </div>
+  </dialog>
   <dialog id="notifications-dialog" class="wf-dialog pilot-notifications" aria-labelledby="notifications-heading" aria-describedby="notifications-help">
     <div class="wf-dialog-content">
       <div class="wf-dialog-heading">

@@ -16,6 +16,35 @@
   line-height: 1.55;
 }
 
+.pilot-install-desktop { margin-top: .75rem; }
+.pilot-install-mobile, .pilot-guide-short { display: none; }
+.brand-symbol, .mobile-brand { position: relative; }
+.brand-symbol::after, .mobile-brand::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--pilot-app-logo) center / cover no-repeat;
+  content: '';
+}
+
+.pilot-install-dialog .wf-dialog-close { min-width: 44px; min-height: 44px; }
+.pilot-install-steps {
+  display: grid;
+  gap: .55rem;
+  margin: 0;
+  padding-inline-start: 1.55rem;
+  color: var(--fs-ink);
+}
+.pilot-install-steps li { padding-inline-start: .15rem; }
+.pilot-install-steps li::marker { color: #46652b; font-weight: 750; }
+.pilot-install-dialog .pilot-install-status {
+  padding: .65rem .75rem;
+  color: #394d67;
+  border-radius: .5rem;
+  background: #eff4f8;
+  font-size: .88rem;
+}
+
 .pilot-notice,
 .pilot-storage-notice {
   border: 1px solid #dbe2ee;
@@ -171,6 +200,23 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
 .notification-reason { color: #303e56; white-space: pre-wrap; }
 .notifications-read-all { justify-self: start; }
 
+@media (max-width: 970px) and (min-width: 701px) {
+  .pilot-sidebar-heading, .pilot-sidebar p { display: none; }
+  .pilot-sidebar { padding-inline: 0; }
+  .pilot-install-desktop { min-height: 45px; margin-top: 0; }
+}
+
+@media (max-width: 700px) {
+  .sidebar-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-inline-start: max(.6rem, env(safe-area-inset-left, 0px));
+    padding-inline-end: max(.6rem, env(safe-area-inset-right, 0px));
+  }
+  .pilot-install-mobile { display: flex; }
+  .pilot-guide-long { display: none; }
+  .pilot-guide-short { display: inline; }
+}
+
 @media (max-width: 600px) {
   #pilot-storage-status,
   .topbar-rule {
@@ -220,9 +266,29 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
   }
 }
 
+@media (pointer: coarse) {
+  .app-shell {
+    padding-inline-start: env(safe-area-inset-left, 0px);
+    padding-inline-end: env(safe-area-inset-right, 0px);
+  }
+  .topbar { padding-block-start: calc(.64rem + env(safe-area-inset-top, 0px)); }
+  .profile-switch { width: 9.25rem; }
+  .profile-switch select,
+  .search-field input,
+  .status-field select,
+  .wf-field :is(input, textarea, select),
+  .wf-file input { font-size: 1rem; }
+  .wf-dialog {
+    max-height: calc(100vh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+  .wf-dialog .wf-dialog-close { min-width: 44px; min-height: 44px; }
+}
+
 @media print {
   .pilot-notice,
   .pilot-storage-notice,
+  .pilot-install-dialog,
   .pilot-notifications {
     display: none !important;
   }

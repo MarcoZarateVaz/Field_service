@@ -10,24 +10,25 @@ def read_source(filename):
     return (SOURCE / filename).read_text(encoding="utf-8")
 
 
-def inline_asset(filename, content_type):
-    data = b64encode((SOURCE / "assets" / filename).read_bytes()).decode("ascii")
+def data_uri(path, content_type):
+    data = b64encode(path.read_bytes()).decode("ascii")
     return f"data:{content_type};base64,{data}"
 
 
 def build_styles():
-    font = inline_asset("inter.woff2", "font/woff2")
-    photo = inline_asset("hero.webp", "image/webp")
-    icon = inline_asset("icon-192.png", "image/png")
+    font = data_uri(SOURCE / "assets" / "inter.woff2", "font/woff2")
+    photo = data_uri(SOURCE / "assets" / "hero.webp", "image/webp")
+    icon = data_uri(ROOT / "icons" / "icon-192.png", "image/png")
     base_styles = read_source("styles.css")
     base_styles = base_styles.replace("./assets/inter.woff2", font)
     base_styles = base_styles.replace("url('./assets/hero.webp')", "var(--pilot-hero-photo)")
-    base_styles = f":root {{ --pilot-hero-photo: url('{photo}'); }}\n" + base_styles
+    base_styles = f":root {{ --pilot-hero-photo: url('{photo}'); --pilot-app-logo: url('{icon}'); }}\n" + base_styles
     styles = "\n".join((base_styles, read_source("workflow.css"), read_source("pilot.css")))
     license_text = read_source("licenses/Inter-OFL.txt").replace("-->", "-- >")
     return (
         '  <meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
-        "img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
+        "img-src 'self' data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
+        "manifest-src 'self'; worker-src 'self'; child-src 'self'; "
         'base-uri \'none\'; form-action \'none\'">\n'
         f'  <link rel="icon" type="image/png" href="{icon}">\n'
         f"  <!-- Inter font license\n{license_text}  -->\n"
@@ -50,6 +51,7 @@ def build_script():
         read_source("local-store.js"),
         read_source("notifications.js"),
         read_source("pdf-report.js"),
+        read_source("install.js"),
         "(function () {",
         "'use strict';",
         schema,
