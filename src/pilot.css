@@ -1,0 +1,67 @@
+.pilot-sidebar {
+  color: #c3cfe1;
+  border-top: 1px solid #2b3b55;
+  padding: 1rem .4rem .15rem;
+}
+
+.pilot-sidebar-heading {
+  color: #eff4fc;
+  font-size: .88rem;
+  font-weight: 650;
+}
+
+.pilot-sidebar p {
+  margin: .32rem 0 0;
+  font-size: .78rem;
+  line-height: 1.55;
+}
+
+.pilot-notice,
+.pilot-storage-notice {
+  border: 1px solid #dbe2ee;
+  border-radius: .68rem;
+  background: #eef2f8;
+  color: #324463;
+  padding: .72rem 1rem;
+  margin: 0 0 1.1rem;
+  font-size: .88rem;
+}
+
+.pilot-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .2rem .7rem;
+}
+
+.pilot-notice strong {
+  color: #1c3254;
+}
+
+.pilot-storage-notice {
+  background: #fff4d9;
+  border-color: #edcb76;
+  color: #62490a;
+}
+
+body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
+  background: #9b610b;
+  box-shadow: 0 0 0 3px #f8ecd5;
+}
+
+@media (max-width: 600px) {
+  #pilot-storage-status {
+    display: none;
+  }
+
+  .pilot-notice {
+    gap: .15rem .52rem;
+  }
+}
+
+@media print {
+  .pilot-notice,
+  .pilot-storage-notice {
+    display: none !important;
+  }
+}
