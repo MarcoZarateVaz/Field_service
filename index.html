@@ -1362,87 +1362,297 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
   <noscript>Enable JavaScript to view and complete service records.</noscript>
   <script>
 (function () {
-  const date = (offset) => {
-    const local = new Date();
-    local.setDate(local.getDate() + offset);
-    const year = local.getFullYear();
-    const month = String(local.getMonth() + 1).padStart(2, '0');
-    const day = String(local.getDate()).padStart(2, '0');
-    return year + '-' + month + '-' + day;
+  const serviceTypes = {
+    diagnosis: 'Diagnóstico',
+    preventive: 'Mantenimiento preventivo',
+    corrective: 'Mantenimiento correctivo',
+    commissioning: 'Instalación o puesta en marcha',
+    training: 'Capacitación',
+    planning: 'Otro',
   };
-  const timestamp = date(-1) + 'T16:00:00.000Z';
-  const section = (data = {}, submitted = false) => ({
-    data, submitted, updatedAt: submitted ? timestamp : null,
-  });
+  const outcomes = { resolved: 'Resuelto', followUp: 'Atendido con seguimiento', rescheduled: 'Visita reprogramada' };
 
-  function sidel(address, intervention, day) {
-    return {
-      intervention, address, ipmName: 'Daniel Vega', ipmCompany: 'Sidel',
-      ipmPhone: '+1 202 555 0106', siteLeadName: 'Lucía Mendoza',
-      siteLeadCompany: 'Sidel', siteLeadPhone: '+1 202 555 0107',
-      clientContact: 'Alejandro Ríos', clientPhone: '+1 202 555 0108',
-      sidelTeam: 'Lucía Mendoza · On-site lead\nDaniel Vega · Remote IPM',
-      ppeGlasses: true, ppeVest: true, ppeShoes: true, ppeHelmet: true,
-      trainingDate: date(day), trainingTime: '08:00',
-      siteNotes: 'Bring your ID and visit registration to the maintenance reception desk.',
-      confirmedBy: 'Lucía Mendoza', confirmedEmail: 'sidel@example.com',
-    };
-  }
-
-  function arol(lineNumber, machineSerial, workScope) {
-    return {
-      lineNumber, machineSerial, leadFse: 'Adrián Solís',
-      assignedTeam: 'Adrián Solís · Lead FSE\nAndrea Ramos · Remote support',
-      workScope, symptoms: 'Caps are applied inconsistently during format changeovers.',
-      partsAndTools: 'Calibrated torque wrench and format changeover kit. The plant has cap and bottle samples.',
-      arolNotes: 'Review the format changeover procedure before the visit.',
-      confirmedBy: 'Andrea Ramos', confirmedEmail: 'arol@example.com',
-    };
-  }
-
-  function visit(record, sidelStatus, arolStatus, report = section()) {
-    return {
-      ...record, timeZone: 'Plant local time',
-      createdAt: timestamp, updatedAt: timestamp,
-      sections: { sidel: sidelStatus, arol: arolStatus, technician: report },
-    };
-  }
-
-  window.FIELD_SERVICE_DEMO = [
-    visit({
-      id: 'FS-1048', title: 'Capper troubleshooting', client: 'Bebidas del Norte',
-      plant: 'Monterrey Plant', city: 'Monterrey, NL', date: date(3), time: '09:00',
-      address: 'Maintenance entrance, Monterrey Plant',
-      scope: 'Identify the cause of inconsistent capping on the PET line and check a sample before returning the line to production.',
-      technician: 'Alex Morales',
-    }, section(sidel('Maintenance entrance, Monterrey Plant', 'Diagnóstico', 3), true), section()),
-    visit({
-      id: 'FS-1047', title: 'Preventive maintenance', client: 'Embotelladora Pacífico',
-      plant: 'Guadalajara Plant', city: 'Guadalajara, Jal.', date: date(7), time: '08:30',
-      address: 'Supplier gate, Guadalajara Plant',
-      scope: 'Perform scheduled capper maintenance and verify production startup.',
-      technician: 'Alex Morales',
-    }, section(sidel('Supplier gate, Guadalajara Plant', 'Mantenimiento preventivo', 7), true),
-    section(arol('PET-02', 'AR-EX-20432', 'Inspect the capping heads, replace consumables due for service, and record torque readings.'), true)),
-    visit({
-      id: 'FS-1046', title: 'Commissioning · PET Line 3', client: 'Agua Sierra',
-      plant: 'Querétaro Plant', city: 'Querétaro, Qro.', date: date(11), time: '10:00',
-      scope: 'Prepare and run acceptance tests for PET Line 3.',
-      technician: 'Alex Morales',
-    }, section(), section(arol('PET-03', 'AR-EX-20615', 'Verify the cap format and prepare the acceptance test.'), true)),
-    visit({
-      id: 'FS-1045', title: 'Capping torque adjustment', client: 'Refrescos del Bajío',
-      plant: 'León Plant', city: 'León, Gto.', date: date(-5), time: '09:00',
-      address: 'Contractor entrance, León Plant',
-      scope: 'Stabilize capping torque after a packaging format change.',
-      technician: 'Alex Morales',
-    }, section(sidel('Contractor entrance, León Plant', 'Mantenimiento correctivo', -5), true),
-    section(arol('PET-01', 'AR-EX-20038', 'Check the capping heads and stabilize capping torque.'), true), section({
-      checkBriefing: true, checkContacts: true, checkAccess: true, checkPpe: true, checkTools: true,
-      outcome: 'Resuelto', summary: 'Adjusted the capping heads and verified torque using the agreed sampling plan.',
-      followUp: 'The operations team will check torque during the next format changeover.',
-    }, true)),
+  const scenarios = [
+    {
+      id: 'FS-1048', title: 'Capper troubleshooting · Variable torque', day: 2, time: '09:00', type: 'diagnosis',
+      client: 'North Mesa Beverages', plant: 'Santa Catarina Plant', city: 'Monterrey, Nuevo León', address: 'Maintenance Gate 2, 180 Sierra Industrial Drive', zone: 'Central Mexico time',
+      technician: 'Alex Morales', scope: 'Find the source of inconsistent cap torque on the 600 mL PET line. Compare results at reduced and normal line speed before releasing production.',
+      site: { ipm: 'Daniel Vega', lead: 'Lucía Mendoza', contact: 'Paola Reyes', time: '08:15', hardHat: true, notes: 'Park in the visitor lot and register at Gate 2. The line is available from 09:00 to 12:30. Wear hearing protection in the filler hall.' },
+      equipment: { line: 'PET-02', serial: 'AR-EX-20432', engineer: 'Adrián Solís', support: 'Andrea Ramos', work: 'Correlate torque readings with head positions. Inspect the chucks and review recent format changes with the operator.', symptoms: 'Low removal torque appears intermittently after the first changeover of the shift.', tools: 'Bring a calibrated torque tester and spare chuck inserts. The plant has two lots of caps and retained samples.', notes: 'Request the last two quality reports and keep each test sample linked to its head number.' },
+      confirmations: ['confirmed', 'draft'],
+    },
+    {
+      id: 'FS-1047', title: 'Scheduled capper maintenance', day: 3, time: '08:30', type: 'preventive',
+      client: 'Pacific Crest Bottling', plant: 'El Salto Plant', city: 'Guadalajara, Jalisco', address: 'Supplier Gate, 410 Cedar Logistics Avenue', zone: 'Central Mexico time',
+      technician: 'Maya Patel', scope: 'Carry out scheduled maintenance during a six-hour shutdown and verify a stable restart on the 500 mL water format.',
+      site: { ipm: 'Mariana Cruz', lead: 'Emilio Nava', contact: 'Isabel Ríos', time: '07:45', hardHat: false, notes: 'Bring the visitor registration and tool inventory to the supplier gate. Plant maintenance will isolate and release the equipment. No cameras in production.' },
+      equipment: { line: 'WATER-01', serial: 'AR-EX-21746', engineer: 'Jordan Wells', support: 'Elena Rossi', work: 'Inspect the capping heads and feeder, replace scheduled wear items, and verify application torque after restart.', symptoms: 'The capper has reached its 2,000-hour maintenance interval. No active quality complaints are open.', tools: 'Bring the service kit, torque tester, and metric hand tools. Food-grade grease and replacement belts are in the maintenance cage.', notes: 'Use the approved maintenance checklist and record parts consumed against the plant work order.' },
+      confirmations: ['confirmed', 'confirmed'], checklist: 'packed',
+    },
+    {
+      id: 'FS-1046', title: 'Commissioning · PET Line 3', day: 4, duration: 2, time: '10:00', type: 'commissioning',
+      client: 'Juniper Springs Water', plant: 'Bajío Campus', city: 'Querétaro, Querétaro', address: 'Construction Gate C, 255 Juniper Park Road', zone: 'Central Mexico time',
+      technician: 'Alex Morales', scope: 'Prepare a capper for site acceptance on a new PET line. Align responsibilities for dry checks, a test run, and operator handover.',
+      site: { ipm: 'Rosa Benítez', lead: 'Omar Salgado', contact: 'Javier Álvarez', time: '09:00', hardHat: true, notes: 'Use the construction gate. The plant is finalizing contractor access and the time for the utilities handoff. Safety shoes with toe protection are required.' },
+      equipment: { line: 'PET-03', serial: 'AR-EX-21905', engineer: 'Adrián Solís', support: 'Lorenzo Neri', work: 'Verify equipment configuration and cap formats. Run the agreed acceptance sequence after the site hands over the line.', symptoms: 'The machine passed factory acceptance. This is the first check with the plant’s air and utilities.', tools: 'Bring the commissioning kit and calibrated torque tester. The customer will stage 2,000 bottles and matching caps.', notes: 'Use acceptance plan ATP-P03. Record any deviations before moving to the next trial.' },
+      confirmations: ['draft', 'confirmed'],
+    },
+    {
+      id: 'FS-1064', title: 'Replace worn cap chute guides', day: 5, time: '07:30', type: 'corrective',
+      client: 'Granite Orchard Drinks', plant: 'Lineworks Facility', city: 'Fresno, California', address: 'Maintenance Entrance 4, 96 Orchard Works Way', zone: 'Pacific time',
+      technician: 'Nora Kim', scope: 'Replace worn chute guide rails causing cap misfeeds. Confirm both closure formats run reliably after the repair.',
+      site: { ipm: 'Grace Miller', lead: 'Owen Brooks', contact: 'Mila Howard', time: '06:45', hardHat: false, notes: 'Arrive before the day shift handoff. Meet the maintenance supervisor at Entrance 4. The line is reserved until 11:00.' },
+      equipment: { line: 'JUICE-04', serial: 'AR-EX-18357', engineer: 'Samir Desai', support: 'Marta Bellini', work: 'Compare the existing guides to the replacement set, install the approved rails, and test the cap release on both formats.', symptoms: 'The narrow closure intermittently hangs at the lower chute. Changeover checks found visible guide wear.', tools: 'Bring guide kit CG-04, a metric gauge set, and spare mounting hardware. The plant has the line tooling and closure samples.', notes: 'Photograph the rail wear if the site lead approves. Mark the spare set by line and format.' },
+      confirmations: ['confirmed', 'confirmed'], checklist: 'packed',
+    },
+    {
+      id: 'FS-1063', title: 'Plan a capper relocation', day: 6, time: '13:00', type: 'planning',
+      client: 'Blue Linden Sparkling', plant: 'Distribution Annex', city: 'Aguascalientes, Aguascalientes', address: 'Contractor Reception, 740 Linden Commerce Park', zone: 'Central Mexico time',
+      technician: 'Diego Romero', scope: 'Survey the current and proposed capper locations and document utility, access, and lifting requirements for a later move.',
+      site: { ipm: 'Daniel Vega', lead: 'Sofía Villarreal', contact: 'Mateo Peña', time: '12:30', hardHat: true, notes: 'The proposed location is in an active construction zone. The escorted survey route and permit are awaiting facilities approval.' },
+      equipment: { line: 'CSD-07', serial: 'AR-EX-17182', engineer: 'Marco Vitale', support: 'Andrea Ramos', work: 'Measure footprint and access clearances. Record utility drop locations and check which change parts move with the capper.', symptoms: 'The customer is redesigning the packaging area. No production fault has been reported.', tools: 'Bring a laser measure and an approved survey checklist. The customer will supply the latest layout drawing.', notes: 'Survey only. Record open points for the written relocation plan before any work is scheduled.' },
+      confirmations: ['draft', 'draft'],
+    },
+    {
+      id: 'FS-1062', title: 'Operator changeover training', day: 7, time: '11:00', type: 'training',
+      client: 'Red Stone Tea Works', plant: 'South Packaging Center', city: 'Toluca, State of Mexico', address: 'Training Lobby, 332 Red Stone Industrial Avenue', zone: 'Central Mexico time',
+      technician: 'Maya Patel', scope: 'Train day and swing shift operators to switch between 350 mL and 750 mL tea bottles and document their first verification samples.',
+      site: { ipm: 'Mariana Cruz', lead: 'Mónica Silva', contact: 'Héctor Ruiz', time: '10:15', hardHat: false, notes: 'Gather at the training lobby and bring hair and beard covers. Plant QA will witness the last practical exercise. Classroom capacity is eight.' },
+      equipment: { line: 'TEA-05', serial: 'AR-EX-19788', engineer: 'Jordan Wells', support: 'Nadia Conti', work: 'Demonstrate the approved changeover checklist and coach each operator through tool selection and first-piece checks.', symptoms: 'New operators need consistent settings and a shared handoff between shifts.', tools: 'Bring laminated format cards and a torque tester. The plant has both sets of change parts and empty training bottles.', notes: 'Complete the attendance log and record the two sample checks for each shift lead.' },
+      confirmations: ['confirmed', 'confirmed'],
+    },
+    {
+      id: 'FS-1061', title: 'Investigate feeder interruptions', day: 8, time: '09:30', type: 'diagnosis',
+      client: 'Pine Canal Sports Drinks', plant: 'Lakefront Packaging Plant', city: 'Toledo, Ohio', address: 'Visitor Desk, 515 Canal Fabrication Way', zone: 'Eastern time',
+      technician: 'Nora Kim', scope: 'Identify why the cap feeder repeatedly stops during the 1 L sports drink run and define the spare parts required for repair.',
+      site: { ipm: 'Grace Miller', lead: 'Chloe Reed', contact: 'Theo Mercer', time: '08:45', hardHat: false, notes: 'Meet the line supervisor at the visitor desk. Phones and loose personal items stay in the visitor locker outside the packaging area.' },
+      equipment: { line: 'SPORT-02', serial: 'AR-EX-20219', engineer: 'Samir Desai', support: 'Marta Bellini', work: 'Review event timestamps and compare interruptions with closure lot and feeder speed. Check visible wear during the approved stop.', symptoms: 'Three or four cap-starvation stops occur in the first hour after startup.', tools: 'Bring an inspection light and the feeder test checklist. The plant will provide line event history and two lots of closures.', notes: 'Retain an unprocessed sample from each closure lot for the supplier discussion.' },
+      confirmations: ['confirmed', 'draft'],
+    },
+    {
+      id: 'FS-1060', title: 'Glass line acceptance testing', day: 9, duration: 3, time: '08:00', type: 'commissioning',
+      client: 'Silver Fig Tonic', plant: 'Coastal Glass Plant', city: 'Tampa, Florida', address: 'Project Gate 1, 246 Coastal Assembly Road', zone: 'Eastern time',
+      technician: 'Alex Morales', scope: 'Run site acceptance for a new capper on the glass tonic line and prepare the operator and maintenance handover.',
+      site: { ipm: 'Marcus Hale', lead: 'Amelia Stone', contact: 'Riley Foster', time: '07:00', hardHat: true, notes: 'Project security will issue badges at Gate 1. Wear cut-resistant gloves for handling glass samples. Test windows are booked through the second shift.' },
+      equipment: { line: 'GLASS-01', serial: 'AR-EX-22601', engineer: 'Marco Vitale', support: 'Elena Rossi', work: 'Verify both crown formats, record changeover time, and complete the agreed low-speed and production-speed acceptance runs.', symptoms: 'This is the first production trial after installation. No open issues from factory testing remain.', tools: 'Bring the acceptance pack and inspection gauges. Customer QA will bring glass bottles, closures, and a sample cart.', notes: 'Track test holds and disposition in the acceptance report. Agree on ownership of any remaining items at handover.' },
+      confirmations: ['confirmed', 'confirmed'], checklist: 'started',
+    },
+    {
+      id: 'FS-1059', title: 'Audit change parts inventory', day: 10, time: '10:30', type: 'planning',
+      client: 'Sun Poppy Hydration', plant: 'Central Fulfillment Plant', city: 'Puebla, Puebla', address: 'Stores Reception, 901 Poppy Trade Campus', zone: 'Central Mexico time',
+      technician: 'Diego Romero', scope: 'Reconcile inventory for two existing bottle formats and identify what is missing before the new 750 mL launch.',
+      site: { ipm: 'Rosa Benítez', lead: 'Rafael Ortiz', contact: 'Camila Soto', time: '09:45', hardHat: false, notes: 'The storeroom visit is requested but a cage escort is still being assigned. Bring the purchase-order references to speed up the parts search.' },
+      equipment: { line: 'HYD-03', serial: 'AR-EX-20995', engineer: 'Adrián Solís', support: 'Lorenzo Neri', work: 'Identify parts by format and reconcile the physical stock against the change-part list. Flag damaged or unmarked components.', symptoms: 'Two storage bins lack labels and the parts list mixes older and current revisions.', tools: 'Bring a tablet with the approved parts list and a label sheet. The plant will provide access to spare-bins and the storeroom inventory report.', notes: 'Keep any part-number alternatives in a separate list for engineering review.' },
+      confirmations: ['draft', 'draft'],
+    },
+    {
+      id: 'FS-1058', title: 'Capper inspection after a washdown', day: 11, time: '14:00', type: 'preventive',
+      client: 'Meadow Fern Dairy', plant: 'Cultured Drinks Plant', city: 'Madison, Wisconsin', address: 'Hygiene Entrance, 680 Meadow Line Parkway', zone: 'Central time',
+      technician: 'Nora Kim', scope: 'Inspect the capper after the sanitation cycle and record any wear or moisture ingress before the next cultured drink run.',
+      site: { ipm: 'Grace Miller', lead: 'Owen Brooks', contact: 'Sadie Pike', time: '13:15', hardHat: false, notes: 'Sign in at the hygiene entrance and allow time to change into site-provided footwear. Loose high-visibility garments are not permitted inside the hygiene zone.' },
+      equipment: { line: 'DAIRY-02', serial: 'AR-EX-21284', engineer: 'Samir Desai', support: 'Nadia Conti', work: 'Review inspection points with sanitation, inspect seals and surfaces, and record any deterioration for follow-up.', symptoms: 'Operators noticed a small pool of water near the cap chute after the previous washdown.', tools: 'Bring an inspection mirror, flashlight, and the service checklist. The site has the approved cleaning supplies and replacement seals.', notes: 'Ask QA to sign off on re-entry to production after the inspection.' },
+      confirmations: ['confirmed', 'confirmed'], vest: false,
+    },
+    {
+      id: 'FS-1057', title: 'New closure format trial', day: 12, time: '12:30', type: 'commissioning',
+      client: 'Copper Dune Refreshments', plant: 'Desert Edge Bottling', city: 'Phoenix, Arizona', address: 'Pilot Bay Entrance, 305 Copper Dune Commerce Road', zone: 'Arizona time',
+      technician: 'Maya Patel', scope: 'Evaluate the proposed lightweight 28 mm closure on the existing line and document results for the customer’s packaging review.',
+      site: { ipm: 'Marcus Hale', lead: 'Amelia Stone', contact: 'Ivy Bennett', time: '11:45', hardHat: false, notes: 'Check in at the pilot bay. QA still needs to confirm who can release bottles and caps for the trial. Keep test materials in marked bins.' },
+      equipment: { line: 'PET-07', serial: 'AR-EX-22136', engineer: 'Jordan Wells', support: 'Elena Rossi', work: 'Check format compatibility and compare torque and visual defects against the current closure at agreed line speeds.', symptoms: 'A closure supplier change is planned. Sample bottles showed no visible damage in bench tests.', tools: 'Bring the format trial kit, cap gauges, and torque tester. The customer will stage two closure lots and approved bottles.', notes: 'Keep lot samples separate and mark each record with the line speed and closure batch.' },
+      confirmations: ['draft', 'confirmed'],
+    },
+    {
+      id: 'FS-1056', title: 'Replace capping head assembly', day: 13, time: '06:30', type: 'corrective',
+      client: 'Harbor Reed Beverages', plant: 'Portside Bottling Plant', city: 'Veracruz, Veracruz', address: 'Maintenance Gate 5, 624 Harbor Reed Industrial Park', zone: 'Central Mexico time',
+      technician: 'Diego Romero', scope: 'Replace a worn capping head assembly and verify torque consistency across the carousel during the planned morning outage.',
+      site: { ipm: 'Mariana Cruz', lead: 'Mónica Silva', contact: 'Andrés Campos', time: '06:00', hardHat: true, notes: 'A plant escort will meet visitors at Gate 5. Check in with a photo ID. The maintenance team handles equipment isolation and permits.' },
+      equipment: { line: 'CSD-02', serial: 'AR-EX-19572', engineer: 'Adrián Solís', support: 'Andrea Ramos', work: 'Replace the identified assembly using the approved service instructions. Verify application torque and compare the results by head.', symptoms: 'Head 6 intermittently produces crooked caps. The inspection found play in the head assembly.', tools: 'Bring the replacement head, approved lifting fixture, and calibrated torque tester. The site has spare chucks and test bottles.', notes: 'Log the old and new assembly numbers and tag the removed assembly for evaluation.' },
+      confirmations: ['confirmed', 'confirmed'], checklist: 'packed',
+    },
+    {
+      id: 'FS-1055', title: 'Review damaged tamper bands', day: 14, time: '09:00', type: 'diagnosis',
+      client: 'Maple Kite Seltzer', plant: 'East Ridge Packaging', city: 'Greenville, South Carolina', address: 'Quality Lobby, 742 Maple Kite Drive', zone: 'Eastern time',
+      technician: 'Nora Kim', scope: 'Investigate a rise in torn tamper bands and determine whether defects are linked to the capper, bottles, or incoming closures.',
+      site: { ipm: 'Grace Miller', lead: 'Chloe Reed', contact: 'Avery Shaw', time: '08:20', hardHat: false, notes: 'Meet at the quality lobby and sign the sample handling log. Line access is booked around the midday changeover.' },
+      equipment: { line: 'SEL-06', serial: 'AR-EX-21810', engineer: 'Samir Desai', support: 'Marta Bellini', work: 'Check defect samples and correlate them with cap lots and head positions. Compare the line records with the latest process settings.', symptoms: 'Torn tamper bands increased from occasional defects to multiple head positions after a cap batch change.', tools: 'Bring a hand lens and torque instrument. The plant will provide defect samples, empty bottles, and retained caps.', notes: 'Document sample IDs and forward the findings through the customer’s quality representative.' },
+      confirmations: ['confirmed', 'draft'],
+    },
+    {
+      id: 'FS-1054', title: 'Maintenance team refresher', day: 15, time: '13:30', type: 'training',
+      client: 'Windrow Fruit Company', plant: 'Orchard Processing Campus', city: 'Yakima, Washington', address: 'Workshop Entrance, 118 Windrow Process Way', zone: 'Pacific time',
+      technician: 'Alex Morales', scope: 'Refresh the maintenance team on daily checks, wear indicators, and the escalation path for recurring capper faults.',
+      site: { ipm: 'Marcus Hale', lead: 'Emilio Nava', contact: 'Morgan Moss', time: '12:45', hardHat: false, notes: 'Meet at the workshop entrance. Training combines a workshop session and a supervised line walk. The plant will supply hearing protection.' },
+      equipment: { line: 'FRUIT-01', serial: 'AR-EX-18095', engineer: 'Marco Vitale', support: 'Nadia Conti', work: 'Demonstrate routine inspection points and review three recent maintenance tickets. Have each shift lead practice the inspection handoff.', symptoms: 'Repeat maintenance tickets lack consistent symptoms and service history, slowing troubleshooting.', tools: 'Bring worn sample parts, inspection checklists, and an example handoff log. The workshop has the regular hand tools.', notes: 'Email the attendance record and the agreed shift handoff template to plant maintenance after class.' },
+      confirmations: ['confirmed', 'confirmed'],
+    },
+    {
+      id: 'FS-1053', title: 'Plan contractor access for a line stop', day: 18, time: '15:00', type: 'planning',
+      client: 'West Alder Botanical Drinks', plant: 'Gateway Production Hall', city: 'Saltillo, Coahuila', address: 'Facilities Office, 853 Alder Gateway Road', zone: 'Central Mexico time',
+      technician: 'Maya Patel', scope: 'Walk the proposed staging area and align mechanical access, equipment isolation, and crew arrival times for a future shutdown.',
+      site: { ipm: 'Rosa Benítez', lead: 'Sofía Villarreal', contact: 'Tomás Méndez', time: '14:20', hardHat: true, notes: 'Facilities is checking whether the alternate gate can accept the parts truck. Bring contractor ID and stop at the facilities office before the walk.' },
+      equipment: { line: 'BOT-04', serial: 'AR-EX-20561', engineer: 'Jordan Wells', support: 'Lorenzo Neri', work: 'Check access to the existing capper and confirm the proposed staging footprint. Record any conflicts with production or maintenance.', symptoms: 'The plant has a limited outage window and another vendor wants the same staging aisle.', tools: 'Bring the outage planning sheet and layout markup. The customer will provide the latest staging sketch and contractor induction schedule.', notes: 'Confirm the scope and site responsibilities at the planning meeting before placing the parts order.' },
+      confirmations: ['draft', 'draft'],
+    },
+    {
+      id: 'FS-1045', title: 'Capping torque adjustment', day: -2, time: '09:00', type: 'corrective',
+      client: 'Bajío Ridge Sodas', plant: 'León Packaging Plant', city: 'León, Guanajuato', address: 'Contractor Gate, 156 Bajío Ridge Drive', zone: 'Central Mexico time',
+      technician: 'Alex Morales', scope: 'Stabilize capping torque following a switch from a 400 mL bottle to a 500 mL bottle and confirm both shifts can reproduce the setup.',
+      site: { ipm: 'Daniel Vega', lead: 'Lucía Mendoza', contact: 'Joaquín Mora', time: '08:10', hardHat: false, notes: 'Bring ID to the contractor gate and meet customer QA at the line start. Both shift leads will attend the restart check.' },
+      equipment: { line: 'PET-01', serial: 'AR-EX-20038', engineer: 'Adrián Solís', support: 'Andrea Ramos', work: 'Review capper settings and tooling for the new format, correct the setup as needed, and record torque samples at agreed intervals.', symptoms: 'Removal torque dropped after the line switched to the 500 mL bottle and returned to normal when the previous format was restored.', tools: 'Bring the torque instrument and both format reference cards. The plant has retained sample bottles and spare chuck inserts.', notes: 'Use the customer quality limits for the signed release check.' },
+      confirmations: ['confirmed', 'confirmed'], report: { outcome: 'resolved', summary: 'Corrected the format setup and ran three verified sample groups over the first production hour. All groups met the customer’s torque limits. Both shift leads reviewed the final settings.', followUp: 'Plant QA will verify the first samples at the next format changeover and retain the results with the run log.' },
+    },
+    {
+      id: 'FS-1052', title: 'Intermittent cap feed fault', day: -4, time: '08:30', type: 'diagnosis',
+      client: 'Creekside Mineral Water', plant: 'North Springs Facility', city: 'San Luis Potosí, San Luis Potosí', address: 'Shipping Gate 3, 205 Creekside Plant Way', zone: 'Central Mexico time',
+      technician: 'Diego Romero', scope: 'Isolate the cause of cap feed faults on the mineral water line and restore steady production where feasible.',
+      site: { ipm: 'Mariana Cruz', lead: 'Rafael Ortiz', contact: 'Laura Flores', time: '07:45', hardHat: false, notes: 'Use Shipping Gate 3 and sign in with the plant maintenance planner. Runs above trial speed require approval from production.' },
+      equipment: { line: 'WATER-05', serial: 'AR-EX-20373', engineer: 'Adrián Solís', support: 'Lorenzo Neri', work: 'Read the feeder fault timeline and examine the sensor and mounting condition. Run line trials after confirming the approved test plan.', symptoms: 'The machine shows intermittent cap-supply faults after startup, especially when the hopper is nearly empty.', tools: 'Bring a compatible spare sensor and basic electrical diagnostic tools. The plant will supply closure samples and historical fault logs.', notes: 'Collect the maintenance log and document any replacement needed in the next planned stop.' },
+      confirmations: ['confirmed', 'confirmed'], report: { outcome: 'followUp', summary: 'Identified a loose sensor mount and restored stable sensing during a 45-minute run. Production restarted at normal speed. The worn bracket was retained as a reference for the replacement.', followUp: 'Arol will supply the bracket drawing. Plant maintenance will replace the bracket during next week’s scheduled stop.' },
+    },
+    {
+      id: 'FS-1051', title: 'Rebuild cap sorter drive', day: -6, time: '07:00', type: 'corrective',
+      client: 'White Cedar Juice Co.', plant: 'Riverside Bottling Facility', city: 'Louisville, Kentucky', address: 'Workshop Gate, 458 White Cedar Industrial Boulevard', zone: 'Eastern time',
+      technician: 'Nora Kim', scope: 'Replace the worn cap sorter drive components during the planned shutdown and confirm restart performance on the juice line.',
+      site: { ipm: 'Grace Miller', lead: 'Owen Brooks', contact: 'Casey Ford', time: '06:15', hardHat: true, notes: 'Maintenance will issue the work permit in the workshop. Park in the designated contractor lot and bring a list of tools.' },
+      equipment: { line: 'JUICE-02', serial: 'AR-EX-19064', engineer: 'Samir Desai', support: 'Marta Bellini', work: 'Confirm compatibility of the supplied drive components, replace the worn parts, and measure vibration at restart.', symptoms: 'Noise and vibration increased at the sorter drive over two shifts. The old drive was inspected during a short stop.', tools: 'Bring the bearing kit, puller, and vibration meter. The plant has the replacement belt and authorized lifting equipment.', notes: 'Recheck vibration at the end of the scheduled run and record the part numbers consumed.' },
+      confirmations: ['confirmed', 'confirmed'], report: { outcome: 'resolved', summary: 'Replaced the worn drive bearings and belt. The sorter ran 90 minutes without a cap feed fault, and vibration returned to the plant baseline.', followUp: 'The maintenance planner updated the spares list. The shift technician will log one more vibration check tomorrow.' },
+    },
+    {
+      id: 'FS-1050', title: 'Safety induction and controlled access', day: -8, time: '10:00', type: 'planning',
+      client: 'Driftwood Espresso Drinks', plant: 'Industrial Park Beverage Center', city: 'Reno, Nevada', address: 'Contractor Screening, 721 Driftwood Park Lane', zone: 'Pacific time',
+      technician: 'Maya Patel', scope: 'Complete contractor induction and verify the approved access route for a later overhaul in the enclosed packaging hall.',
+      site: { ipm: 'Marcus Hale', lead: 'Amelia Stone', contact: 'Blair Jensen', time: '09:30', hardHat: true, notes: 'Sign in at contractor screening with the induction registration. Site safety must escort all visitors in the packaging hall.' },
+      equipment: { line: 'COFFEE-01', serial: 'AR-EX-19837', engineer: 'Jordan Wells', support: 'Elena Rossi', work: 'Walk the route from the loading dock to the capper and verify the permitted staging area, clearances, and standby support.', symptoms: 'The facility changed its access rules after a packaging hall retrofit.', tools: 'Bring the layout print and staged parts list. The plant will provide visitor badges, safety induction material, and radio contact.', notes: 'Follow the work permit limits. This visit is an escorted survey and does not include repair work.' },
+      confirmations: ['confirmed', 'confirmed'], report: { outcome: 'rescheduled', summary: 'Completed site induction and surveyed the approved access route. The overhaul was moved to the next available outage because the production window was shortened.', followUp: 'The site lead will communicate the revised date and update permits. Operations will hold the staged spare parts in the approved cage.' },
+    },
+    {
+      id: 'FS-1049', title: 'Commission a second bottle size', day: -12, duration: 2, time: '09:30', type: 'commissioning',
+      client: 'Golden Iris Fruit Drinks', plant: 'Valley Packaging Works', city: 'Mérida, Yucatán', address: 'Project Reception, 270 Golden Iris Industry Road', zone: 'Central Mexico time',
+      technician: 'Diego Romero', scope: 'Commission tooling for the 900 mL bottle and hand over the verified format settings to production and quality.',
+      site: { ipm: 'Rosa Benítez', lead: 'Sofía Villarreal', contact: 'Daniela Ponce', time: '08:45', hardHat: false, notes: 'Register at project reception. Customer QA will observe the first trial and the maintenance lead will join the handover.' },
+      equipment: { line: 'FRUIT-03', serial: 'AR-EX-22544', engineer: 'Marco Vitale', support: 'Nadia Conti', work: 'Verify the new change parts and capper setup, run the acceptance sequence, and record torque and appearance samples.', symptoms: 'The 500 mL format is in production. The 900 mL format requires new guide parts and settings verification.', tools: 'Bring the format change kit and torque tester. The customer has two pallets of trial bottles and approved closures.', notes: 'Use test record FR-03-900. Verify the operator can retrieve the settings before the handover is signed.' },
+      confirmations: ['confirmed', 'confirmed'], report: { outcome: 'resolved', summary: 'Installed the new format tooling and verified both speeds in the acceptance plan. The customer approved the 900 mL trial samples and signed the handover.', followUp: 'The quality lead will attach the acceptance record to the product launch file and monitor the first commercial run.' },
+    },
   ];
+
+  function date(offset) {
+    const day = new Date();
+    day.setDate(day.getDate() + offset);
+    const year = day.getFullYear();
+    const month = String(day.getMonth() + 1).padStart(2, '0');
+    return year + '-' + month + '-' + String(day.getDate()).padStart(2, '0');
+  }
+
+  function timestamp(day, time) {
+    return date(day) + 'T' + time + ':00.000Z';
+  }
+
+  function phone(index) {
+    return '+1 202 555 ' + String(100 + index).padStart(4, '0');
+  }
+
+  function email(name, company) {
+    const mailbox = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z]+/g, '.');
+    return mailbox + '@' + company + '.example';
+  }
+
+  function section(data, submitted, updatedAt) {
+    return { data, submitted, updatedAt };
+  }
+
+  function sidelSection(scenario, index, confirmed, updatedAt) {
+    const { site } = scenario;
+    const data = {
+      intervention: serviceTypes[scenario.type],
+      address: scenario.address,
+      ipmName: site.ipm,
+      ipmCompany: 'Sidel',
+      ipmPhone: phone(index * 3),
+      siteLeadName: site.lead,
+      siteLeadCompany: 'Sidel',
+      clientContact: site.contact,
+      clientPhone: phone(index * 3 + 2),
+      sidelTeam: site.lead + ' · Site lead\n' + site.ipm + ' · Remote IPM',
+      ppeGlasses: true,
+      ppeVest: scenario.vest !== false,
+      ppeShoes: true,
+      ppeHelmet: site.hardHat,
+      trainingDate: date(scenario.day),
+      trainingTime: site.time,
+      siteNotes: site.notes,
+    };
+    if (confirmed) {
+      data.siteLeadPhone = phone(index * 3 + 1);
+      data.confirmedBy = site.lead;
+      data.confirmedEmail = email(site.lead, 'sidel');
+    }
+    return section(data, confirmed, updatedAt);
+  }
+
+  function arolSection(scenario, confirmed, updatedAt) {
+    const { equipment } = scenario;
+    const data = {
+      lineNumber: equipment.line,
+      machineSerial: equipment.serial,
+      leadFse: equipment.engineer,
+      assignedTeam: equipment.engineer + ' · Lead FSE\n' + equipment.support + ' · Remote support',
+      workScope: equipment.work,
+      symptoms: equipment.symptoms,
+      partsAndTools: equipment.tools,
+      arolNotes: equipment.notes,
+    };
+    if (confirmed) {
+      data.confirmedBy = equipment.support;
+      data.confirmedEmail = email(equipment.support, 'arol');
+    }
+    return section(data, confirmed, updatedAt);
+  }
+
+  function technicianSection(scenario) {
+    const report = scenario.report;
+    const checklistState = scenario.checklist;
+    if (!report && !checklistState) return section({}, false, null);
+    const data = {
+      checkBriefing: true,
+      checkContacts: true,
+      checkAccess: Boolean(report) || checklistState === 'packed',
+      checkPpe: Boolean(report) || checklistState === 'packed',
+      checkTools: Boolean(report) || checklistState === 'packed',
+    };
+    if (report) {
+      data.outcome = outcomes[report.outcome];
+      data.summary = report.summary;
+      data.followUp = report.followUp;
+    }
+    const day = report ? scenario.day + (scenario.duration || 1) - 1 : -1;
+    return section(data, Boolean(report), timestamp(day, '18:00'));
+  }
+
+  window.FIELD_SERVICE_DEMO = scenarios.map((scenario, index) => {
+    const firstConfirmationDay = Math.min(-4, scenario.day - 2);
+    const lastConfirmationDay = firstConfirmationDay + 1;
+    const sidel = sidelSection(scenario, index, scenario.confirmations[0] === 'confirmed', timestamp(firstConfirmationDay, '15:00'));
+    const arol = arolSection(scenario, scenario.confirmations[1] === 'confirmed', timestamp(lastConfirmationDay, '16:00'));
+    const technician = technicianSection(scenario);
+    return {
+      id: scenario.id,
+      title: scenario.title,
+      client: scenario.client,
+      plant: scenario.plant,
+      city: scenario.city,
+      address: scenario.address,
+      date: date(scenario.day),
+      ...(scenario.duration ? { endDate: date(scenario.day + scenario.duration - 1) } : {}),
+      time: scenario.time,
+      timeZone: scenario.zone,
+      scope: scenario.scope,
+      technician: scenario.technician,
+      createdAt: timestamp(firstConfirmationDay - 5, '13:00'),
+      updatedAt: technician.updatedAt || arol.updatedAt,
+      sections: { sidel, arol, technician },
+    };
+  });
 })();
 
 (() => {
@@ -1821,6 +2031,7 @@ const FIELD_OPTION_LABELS = Object.freeze({
 const ROLE_NAMES = { coordinator: 'Coordination', sidel: 'Sidel', arol: 'Arol', technician: 'Technician' };
 const SECTIONS = ['sidel', 'arol', 'technician'];
 const STATUS = { pending: 'Pending Confirmation', ready: 'Ready for Visit', closed: 'Closed' };
+const DASHBOARD_LABELS = { home: 'Overview', services: 'Services', samples: 'Sample Services' };
 const pilot = window.FIELD_SERVICE_PILOT;
 pilot.configure({ GENERAL_FIELDS, SECTION_FIELDS });
 const $ = (selector) => document.querySelector(selector);
@@ -1904,7 +2115,8 @@ function updateStorageStatus() {
 }
 
 function dashboardItems() {
-  return [...(state.visits.size ? state.visits : state.samples).values()];
+  const showSamples = parseRoute().page === 'samples' || !state.visits.size;
+  return [...(showSamples ? state.samples : state.visits).values()];
 }
 
 function normalize(value) {
@@ -1984,7 +2196,7 @@ function navigate(hash) {
 }
 
 function inDashboard(page) {
-  return page === 'home' || page === 'services';
+  return Object.hasOwn(DASHBOARD_LABELS, page);
 }
 
 function switchPage(page, label) {
@@ -2009,7 +2221,7 @@ async function showRoute() {
   const version = ++state.routeVersion;
   state.current = null;
   if (inDashboard(route.page)) {
-    switchPage(route.page, route.page === 'services' ? 'Services' : 'Overview');
+    switchPage(route.page, DASHBOARD_LABELS[route.page]);
     renderDashboard();
     if (route.page === 'services') requestAnimationFrame(() => $('#services')?.scrollIntoView({ block: 'start' }));
     else window.scrollTo({ top: 0 });
@@ -2050,14 +2262,13 @@ function renderCreate() {
 }
 
 function renderGuide() {
-  const sample = state.samples.keys().next().value;
   $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="home">Back to overview</button>' +
     '<header class="wf-page-title"><h1>Preparation Guide</h1><p>Practice coordinating a service visit in this browser.</p></header><div class="wf-guide">' +
     guideCard('calendar', 'Create a service', 'Enter the reason for the visit, the plant, the schedule, and the assigned technician. You can also start with a sample service.') +
     guideCard('clipboard', 'Complete the Sidel and Arol forms', 'Open each company’s tab in the service brief. Sidel confirms contacts, site access, and safety requirements. Arol confirms the equipment, work scope, and tools.') +
     guideCard('check', 'Prepare for and close the visit', 'Once both companies confirm, review the brief and complete your pre-visit checklist. After the visit, complete the technician report and close the service.') +
     guideCard('download', 'Back up your work', 'This browser saves your services if it supports storage for local files. If you switch browsers or move the HTML file, your services may no longer appear. Export a JSON backup so you can restore them.') +
-    '</div><div class="wf-actions">' + (sample ? '<a class="wf-btn wf-btn-outline wf-link-btn" href="' + visitHref(sample) + '">Open a sample service</a>' : '') +
+    '</div><div class="wf-actions"><a class="wf-btn wf-btn-outline wf-link-btn" href="#samples">Browse sample services</a>' +
     '<button type="button" class="wf-btn wf-btn-primary" data-action="backup">Open backups</button></div>' +
     guideCard('stack', 'For your IT team', 'A shared rollout across devices would require company sign-in, role-based permissions, shared storage, and a change history.') + '</div>';
 }
@@ -2071,9 +2282,10 @@ function renderCurrent() {
   const { visit, route } = current;
   const section = route.section || 'summary';
   const label = visit.sample ? 'Sample visit' : 'Local visit';
+  const back = visit.sample ? 'samples' : 'services';
   const actions = section === 'summary' ? '<button type="button" class="wf-btn wf-btn-outline wf-print" data-action="print">' + icon('printer', 16) + ' Print service brief</button>' : '';
   const tabs = [['summary', 'Service Brief'], ['general', 'General Details'], ['sidel', 'Sidel Form'], ['arol', 'Arol Form'], ['technician', 'Technician Report']];
-  $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="services">Back to services</button>' +
+  $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="' + back + '">Back to ' + back + '</button>' +
     '<header class="wf-page-title wf-visit-title"><div><div class="wf-eyebrow">' + escapeHtml(visit.id) + ' <span>·</span> ' + label + '</div><h1>' + escapeHtml(visit.title) +
     '</h1><p>' + escapeHtml([visit.client, visit.plant, visit.city].filter(Boolean).join(' · ')) + '</p></div><div class="wf-actions">' + statusBadge(visit) + actions + '</div></header>' +
     (visit.sample ? '<div class="wf-notice wf-sample-note">' + icon('clipboard') + '<span>Use this sample to practice. Sample edits reset when you close or reload the app.</span></div>' : '') +
@@ -2465,11 +2677,8 @@ document.addEventListener('click', (event) => {
   if (!control) return;
   const action = control.dataset.action;
   if (action === 'open') navigate(visitHref(control.dataset.id));
-  else if (['home', 'services', 'guide', 'new'].includes(action)) navigate('#' + action);
-  else if (action === 'sample') {
-    const sample = state.samples.keys().next().value;
-    if (sample) navigate(visitHref(sample));
-  } else if (action === 'clear-filters') {
+  else if (inDashboard(action) || action === 'guide' || action === 'new') navigate('#' + action);
+  else if (action === 'clear-filters') {
     state.search = '';
     $('#service-search').value = '';
     setFilter('all');

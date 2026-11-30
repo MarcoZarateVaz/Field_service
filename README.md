@@ -6,7 +6,7 @@ A local pilot for preparing field service visits. Sidel confirms site details, c
 
 Open `index.html` in Chrome or Edge. The interface, forms, and examples are included in that file. The forms work offline.
 
-- For a walkthrough, select **Preparation Guide** and open a sample service.
+- For a walkthrough, select **Preparation Guide → Browse sample services**. The 20 fictional visits are also available by adding `#samples` to the GitHub Pages URL.
 - To run your own pilot, select **New Service** and complete the **Sidel Form**, **Arol Form**, and **Technician Report** tabs for the same visit.
 - Enter the hour and minute in the separate time fields. Use 24-hour time, such as `07` and `30` for 7:30 a.m.
 

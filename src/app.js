@@ -3,6 +3,7 @@ import { FIELD_OPTION_LABELS, GENERAL_FIELDS, SECTION_FIELDS } from './form-sche
 const ROLE_NAMES = { coordinator: 'Coordination', sidel: 'Sidel', arol: 'Arol', technician: 'Technician' };
 const SECTIONS = ['sidel', 'arol', 'technician'];
 const STATUS = { pending: 'Pending Confirmation', ready: 'Ready for Visit', closed: 'Closed' };
+const DASHBOARD_LABELS = { home: 'Overview', services: 'Services', samples: 'Sample Services' };
 const pilot = window.FIELD_SERVICE_PILOT;
 pilot.configure({ GENERAL_FIELDS, SECTION_FIELDS });
 const $ = (selector) => document.querySelector(selector);
@@ -86,7 +87,8 @@ function updateStorageStatus() {
 }
 
 function dashboardItems() {
-  return [...(state.visits.size ? state.visits : state.samples).values()];
+  const showSamples = parseRoute().page === 'samples' || !state.visits.size;
+  return [...(showSamples ? state.samples : state.visits).values()];
 }
 
 function normalize(value) {
@@ -166,7 +168,7 @@ function navigate(hash) {
 }
 
 function inDashboard(page) {
-  return page === 'home' || page === 'services';
+  return Object.hasOwn(DASHBOARD_LABELS, page);
 }
 
 function switchPage(page, label) {
@@ -191,7 +193,7 @@ async function showRoute() {
   const version = ++state.routeVersion;
   state.current = null;
   if (inDashboard(route.page)) {
-    switchPage(route.page, route.page === 'services' ? 'Services' : 'Overview');
+    switchPage(route.page, DASHBOARD_LABELS[route.page]);
     renderDashboard();
     if (route.page === 'services') requestAnimationFrame(() => $('#services')?.scrollIntoView({ block: 'start' }));
     else window.scrollTo({ top: 0 });
@@ -232,14 +234,13 @@ function renderCreate() {
 }
 
 function renderGuide() {
-  const sample = state.samples.keys().next().value;
   $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="home">Back to overview</button>' +
     '<header class="wf-page-title"><h1>Preparation Guide</h1><p>Practice coordinating a service visit in this browser.</p></header><div class="wf-guide">' +
     guideCard('calendar', 'Create a service', 'Enter the reason for the visit, the plant, the schedule, and the assigned technician. You can also start with a sample service.') +
     guideCard('clipboard', 'Complete the Sidel and Arol forms', 'Open each company’s tab in the service brief. Sidel confirms contacts, site access, and safety requirements. Arol confirms the equipment, work scope, and tools.') +
     guideCard('check', 'Prepare for and close the visit', 'Once both companies confirm, review the brief and complete your pre-visit checklist. After the visit, complete the technician report and close the service.') +
     guideCard('download', 'Back up your work', 'This browser saves your services if it supports storage for local files. If you switch browsers or move the HTML file, your services may no longer appear. Export a JSON backup so you can restore them.') +
-    '</div><div class="wf-actions">' + (sample ? '<a class="wf-btn wf-btn-outline wf-link-btn" href="' + visitHref(sample) + '">Open a sample service</a>' : '') +
+    '</div><div class="wf-actions"><a class="wf-btn wf-btn-outline wf-link-btn" href="#samples">Browse sample services</a>' +
     '<button type="button" class="wf-btn wf-btn-primary" data-action="backup">Open backups</button></div>' +
     guideCard('stack', 'For your IT team', 'A shared rollout across devices would require company sign-in, role-based permissions, shared storage, and a change history.') + '</div>';
 }
@@ -253,9 +254,10 @@ function renderCurrent() {
   const { visit, route } = current;
   const section = route.section || 'summary';
   const label = visit.sample ? 'Sample visit' : 'Local visit';
+  const back = visit.sample ? 'samples' : 'services';
   const actions = section === 'summary' ? '<button type="button" class="wf-btn wf-btn-outline wf-print" data-action="print">' + icon('printer', 16) + ' Print service brief</button>' : '';
   const tabs = [['summary', 'Service Brief'], ['general', 'General Details'], ['sidel', 'Sidel Form'], ['arol', 'Arol Form'], ['technician', 'Technician Report']];
-  $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="services">Back to services</button>' +
+  $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="' + back + '">Back to ' + back + '</button>' +
     '<header class="wf-page-title wf-visit-title"><div><div class="wf-eyebrow">' + escapeHtml(visit.id) + ' <span>·</span> ' + label + '</div><h1>' + escapeHtml(visit.title) +
     '</h1><p>' + escapeHtml([visit.client, visit.plant, visit.city].filter(Boolean).join(' · ')) + '</p></div><div class="wf-actions">' + statusBadge(visit) + actions + '</div></header>' +
     (visit.sample ? '<div class="wf-notice wf-sample-note">' + icon('clipboard') + '<span>Use this sample to practice. Sample edits reset when you close or reload the app.</span></div>' : '') +
@@ -647,11 +649,8 @@ document.addEventListener('click', (event) => {
   if (!control) return;
   const action = control.dataset.action;
   if (action === 'open') navigate(visitHref(control.dataset.id));
-  else if (['home', 'services', 'guide', 'new'].includes(action)) navigate('#' + action);
-  else if (action === 'sample') {
-    const sample = state.samples.keys().next().value;
-    if (sample) navigate(visitHref(sample));
-  } else if (action === 'clear-filters') {
+  else if (inDashboard(action) || action === 'guide' || action === 'new') navigate('#' + action);
+  else if (action === 'clear-filters') {
     state.search = '';
     $('#service-search').value = '';
     setFilter('all');
