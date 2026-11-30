@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f1a31">
-  <meta name="description" content="Piloto local para preparar y confirmar los servicios de Sidel y Arol.">
-  <title>Field Service · Piloto local</title>
+  <meta name="description" content="A local pilot for planning and confirming Sidel and Arol service visits.">
+  <title>Field Service · Local Pilot</title>
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <link rel="icon" type="image/png" href="data:image/png;base64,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">
   <!-- Inter font license
@@ -1132,6 +1132,34 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .wf-page-title p, .wf-block-title p, .wf-facts dd { font-size: .9rem; }
 }
 
+.wf-time-parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  width: min(100%, 16rem);
+}
+
+.wf-time-part {
+  display: grid;
+  min-width: 0;
+  gap: .25rem;
+}
+
+.wf-time-part > span,
+.wf-field > .wf-time-hint {
+  color: #4e5d72;
+  font-size: .8125rem;
+  font-weight: 500;
+}
+
+.wf-time-part input {
+  font-variant-numeric: tabular-nums;
+}
+
+.wf-time-hint {
+  margin: 0;
+}
+
 .pilot-sidebar {
   color: #c3cfe1;
   border-top: 1px solid #2b3b55;
@@ -1217,100 +1245,100 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
     <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
 
-  <a class="skip-link" href="#main-content">Saltar al contenido</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="app-shell">
-    <aside class="sidebar" aria-label="Barra lateral">
-      <button class="brand" type="button" data-action="home" aria-label="Field Service, inicio" title="Field Service">
+    <aside class="sidebar" aria-label="Sidebar">
+      <button class="brand" type="button" data-action="home" aria-label="Field Service home" title="Field Service">
         <span class="brand-symbol"><svg class="icon" aria-hidden="true"><use href="#icon-brand"/></svg></span>
         <span class="brand-text"><span>Field Service</span><small>Sidel × Arol</small></span>
       </button>
 
-      <nav class="sidebar-nav" aria-label="Navegación principal">
-        <p class="sidebar-label">Operación</p>
-        <button class="nav-item" type="button" data-action="home" aria-current="page" title="Resumen">
-          <svg class="icon" aria-hidden="true"><use href="#icon-overview"/></svg><span>Resumen</span>
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <p class="sidebar-label">Operations</p>
+        <button class="nav-item" type="button" data-action="home" aria-current="page" title="Overview">
+          <svg class="icon" aria-hidden="true"><use href="#icon-overview"/></svg><span>Overview</span>
         </button>
-        <button class="nav-item" type="button" data-action="services" title="Servicios">
-          <svg class="icon" aria-hidden="true"><use href="#icon-services"/></svg><span>Servicios</span>
+        <button class="nav-item" type="button" data-action="services" title="Services">
+          <svg class="icon" aria-hidden="true"><use href="#icon-services"/></svg><span>Services</span>
         </button>
-        <button class="nav-item" type="button" data-action="guide" title="Guía de preparación">
-          <svg class="icon" aria-hidden="true"><use href="#icon-guide"/></svg><span>Guía de preparación</span>
+        <button class="nav-item" type="button" data-action="guide" title="Preparation Guide">
+          <svg class="icon" aria-hidden="true"><use href="#icon-guide"/></svg><span>Preparation Guide</span>
         </button>
       </nav>
 
       <div class="sidebar-footer pilot-sidebar">
-        <div class="pilot-sidebar-heading">Piloto local</div>
-        <p>Usa los formularios y guarda tus visitas en este navegador.</p>
+        <div class="pilot-sidebar-heading">Local pilot</div>
+        <p>Complete forms and save service visits in this browser.</p>
       </div>
     </aside>
 
     <div class="app-body">
       <header class="topbar">
-        <nav class="topbar-path" aria-label="Ubicación actual">
+        <nav class="topbar-path" aria-label="Current location">
           <span class="mobile-brand" aria-hidden="true"><svg class="icon"><use href="#icon-brand"/></svg></span>
-          <span class="topbar-parent">Operación</span><span class="topbar-divider" aria-hidden="true">/</span><span id="current-view" class="topbar-current">Panel de servicios</span>
+          <span class="topbar-parent">Operations</span><span class="topbar-divider" aria-hidden="true">/</span><span id="current-view" class="topbar-current">Service Dashboard</span>
         </nav>
         <div class="topbar-tools">
-          <span id="pilot-storage-status" class="connection-status" role="status">En este dispositivo</span>
+          <span id="pilot-storage-status" class="connection-status" role="status">On this device</span>
           <span class="topbar-rule" aria-hidden="true"></span>
-          <button class="coord-access" type="button" data-action="backup"><svg class="icon" aria-hidden="true"><use href="#icon-backup"/></svg><span>Copias</span></button>
+          <button class="coord-access" type="button" data-action="backup"><svg class="icon" aria-hidden="true"><use href="#icon-backup"/></svg><span>Backups</span></button>
         </div>
       </header>
 
       <main id="main-content" class="main-content" tabindex="-1">
-        <aside class="pilot-notice" aria-label="Alcance del piloto">
-          <strong>Piloto local</strong>
-          <span>Prueba los tres roles en el mismo navegador y usa <b>Copias</b> para guardar o trasladar tus visitas.</span>
+        <aside class="pilot-notice" aria-label="About this pilot">
+          <strong>Local pilot</strong>
+          <span>Try all three roles in the same browser. Open <b>Backups</b> to save or transfer your service visits.</span>
         </aside>
-        <p id="pilot-storage-notice" class="pilot-storage-notice" role="alert" hidden>Este navegador no permite guardar datos para este archivo. Exporta una copia antes de cerrar.</p>
+        <p id="pilot-storage-notice" class="pilot-storage-notice" role="alert" hidden>This browser could not save your data. Export a backup before closing this page.</p>
         <div id="dashboard">
           <section class="hero" aria-labelledby="dashboard-title">
             <div class="hero-content">
-              <p class="hero-kicker"><span aria-hidden="true"></span>Coordinación de campo</p>
-              <h1 id="dashboard-title">Control de servicios</h1>
-              <p class="hero-description">Prepara la visita con los formularios de Sidel y Arol y consulta la ficha técnica antes de salir a planta.</p>
-              <button class="button-primary hero-action" type="button" data-action="new"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>Nuevo servicio</button>
+              <p class="hero-kicker"><span aria-hidden="true"></span>Field Service Coordination</p>
+              <h1 id="dashboard-title">Service Dashboard</h1>
+              <p class="hero-description">Prepare each visit with input from Sidel and Arol, then review the service brief before heading to the plant.</p>
+              <button class="button-primary hero-action" type="button" data-action="new"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>New Service</button>
             </div>
           </section>
 
-          <section class="metrics" aria-label="Estado de los servicios">
-            <button class="metric-card" type="button" data-filter="all" aria-label="Filtrar todos los servicios">
+          <section class="metrics" aria-label="Service status overview">
+            <button class="metric-card" type="button" data-filter="all" aria-label="Show all services">
               <span class="metric-icon metric-all"><svg class="icon" aria-hidden="true"><use href="#icon-services"/></svg></span>
-              <span class="metric-copy"><strong data-count="all">0</strong><span>Servicios totales</span></span>
+              <span class="metric-copy"><strong data-count="all">0</strong><span>Total Services</span></span>
             </button>
-            <button class="metric-card" type="button" data-filter="pending" aria-label="Filtrar servicios pendientes de validación">
+            <button class="metric-card" type="button" data-filter="pending" aria-label="Show services pending confirmation">
               <span class="metric-icon metric-pending"><svg class="icon" aria-hidden="true"><use href="#icon-pending"/></svg></span>
-              <span class="metric-copy"><strong data-count="pending">0</strong><span>Por validar</span></span>
+              <span class="metric-copy"><strong data-count="pending">0</strong><span>Pending Confirmation</span></span>
             </button>
-            <button class="metric-card" type="button" data-filter="ready" aria-label="Filtrar servicios listos para visita">
+            <button class="metric-card" type="button" data-filter="ready" aria-label="Show services ready for a visit">
               <span class="metric-icon metric-ready"><svg class="icon" aria-hidden="true"><use href="#icon-ready"/></svg></span>
-              <span class="metric-copy"><strong data-count="ready">0</strong><span>Listos para visita</span></span>
+              <span class="metric-copy"><strong data-count="ready">0</strong><span>Ready for Visit</span></span>
             </button>
-            <button class="metric-card" type="button" data-filter="closed" aria-label="Filtrar servicios cerrados">
+            <button class="metric-card" type="button" data-filter="closed" aria-label="Show closed services">
               <span class="metric-icon metric-closed"><svg class="icon" aria-hidden="true"><use href="#icon-closed"/></svg></span>
-              <span class="metric-copy"><strong data-count="closed">0</strong><span>Cerrados</span></span>
+              <span class="metric-copy"><strong data-count="closed">0</strong><span>Closed</span></span>
             </button>
           </section>
 
           <section class="services-panel" id="services" aria-labelledby="services-title">
             <div class="services-header">
               <div class="services-heading">
-                <div class="services-title-row"><h2 id="services-title">Servicios</h2><span class="demo-label" id="demo-label" hidden>Datos de ejemplo</span></div>
-                <p>Consulta el estado de preparación de cada visita.</p>
+                <div class="services-title-row"><h2 id="services-title">Services</h2><span class="demo-label" id="demo-label" hidden>Sample Data</span></div>
+                <p>Track which visits are ready and which still need confirmation.</p>
               </div>
-              <div class="services-tools" role="group" aria-label="Filtrar servicios">
+              <div class="services-tools" role="group" aria-label="Filter services">
                 <label class="search-field" for="service-search">
                   <svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>
-                  <span class="sr-only">Buscar servicio</span>
-                  <input type="search" id="service-search" placeholder="Buscar servicio…" autocomplete="off">
+                  <span class="sr-only">Search services</span>
+                  <input type="search" id="service-search" placeholder="Search services…" autocomplete="off">
                 </label>
                 <label class="status-field" for="status-filter">
-                  <span class="sr-only">Filtrar por estado</span>
+                  <span class="sr-only">Filter by status</span>
                   <select id="status-filter">
-                    <option value="all">Todos los estados</option>
-                    <option value="pending">Por validar</option>
-                    <option value="ready">Listos para visita</option>
-                    <option value="closed">Cerrados</option>
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending Confirmation</option>
+                    <option value="ready">Ready for Visit</option>
+                    <option value="closed">Closed</option>
                   </select>
                   <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
                 </label>
@@ -1318,8 +1346,8 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
             </div>
             <div class="services-scroll">
               <table class="services-table">
-                <thead><tr><th scope="col">Servicio</th><th scope="col">Planta / cliente</th><th scope="col">Fecha de visita</th><th scope="col">Validaciones</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Abrir ficha</span></th></tr></thead>
-                <tbody id="service-list"><tr class="empty-row"><td colspan="6">Cargando servicios…</td></tr></tbody>
+                <thead><tr><th scope="col">Service</th><th scope="col">Plant / Customer</th><th scope="col">Visit Date</th><th scope="col">Confirmations</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Open service brief</span></th></tr></thead>
+                <tbody id="service-list"><tr class="empty-row"><td colspan="6">Loading services…</td></tr></tbody>
               </table>
             </div>
           </section>
@@ -1331,7 +1359,7 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-  <noscript>Activa JavaScript para consultar y completar los servicios.</noscript>
+  <noscript>Enable JavaScript to view and complete service records.</noscript>
   <script>
 (function () {
   const date = (offset) => {
@@ -1353,10 +1381,10 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
       ipmPhone: '+1 202 555 0106', siteLeadName: 'Lucía Mendoza',
       siteLeadCompany: 'Sidel', siteLeadPhone: '+1 202 555 0107',
       clientContact: 'Alejandro Ríos', clientPhone: '+1 202 555 0108',
-      sidelTeam: 'Lucía Mendoza · Líder en sitio\nDaniel Vega · IPM remoto',
+      sidelTeam: 'Lucía Mendoza · On-site lead\nDaniel Vega · Remote IPM',
       ppeGlasses: true, ppeVest: true, ppeShoes: true, ppeHelmet: true,
       trainingDate: date(day), trainingTime: '08:00',
-      siteNotes: 'Presentarse en recepción de mantenimiento con identificación y registro de visita.',
+      siteNotes: 'Bring your ID and visit registration to the maintenance reception desk.',
       confirmedBy: 'Lucía Mendoza', confirmedEmail: 'sidel@example.com',
     };
   }
@@ -1364,17 +1392,17 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
   function arol(lineNumber, machineSerial, workScope) {
     return {
       lineNumber, machineSerial, leadFse: 'Adrián Solís',
-      assignedTeam: 'Adrián Solís · FSE líder\nAndrea Ramos · Soporte remoto',
-      workScope, symptoms: 'Se observan cierres irregulares durante el cambio de formato.',
-      partsAndTools: 'Torquímetro calibrado y kit de cambio de formato. Planta tiene muestras de tapas y botellas.',
-      arolNotes: 'Revisar el procedimiento de cambio de formato antes de la visita.',
+      assignedTeam: 'Adrián Solís · Lead FSE\nAndrea Ramos · Remote support',
+      workScope, symptoms: 'Caps are applied inconsistently during format changeovers.',
+      partsAndTools: 'Calibrated torque wrench and format changeover kit. The plant has cap and bottle samples.',
+      arolNotes: 'Review the format changeover procedure before the visit.',
       confirmedBy: 'Andrea Ramos', confirmedEmail: 'arol@example.com',
     };
   }
 
   function visit(record, sidelStatus, arolStatus, report = section()) {
     return {
-      ...record, timeZone: 'Hora local de la planta',
+      ...record, timeZone: 'Plant local time',
       createdAt: timestamp, updatedAt: timestamp,
       sections: { sidel: sidelStatus, arol: arolStatus, technician: report },
     };
@@ -1382,37 +1410,37 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
 
   window.FIELD_SERVICE_DEMO = [
     visit({
-      id: 'FS-1048', title: 'Diagnóstico de taponadora', client: 'Bebidas del Norte',
-      plant: 'Planta Monterrey', city: 'Monterrey, NL', date: date(3), time: '09:00',
-      address: 'Acceso de mantenimiento, Planta Monterrey',
-      scope: 'Identificar el origen de los cierres irregulares en la línea PET y validar una muestra antes de liberar la línea.',
+      id: 'FS-1048', title: 'Capper troubleshooting', client: 'Bebidas del Norte',
+      plant: 'Monterrey Plant', city: 'Monterrey, NL', date: date(3), time: '09:00',
+      address: 'Maintenance entrance, Monterrey Plant',
+      scope: 'Identify the cause of inconsistent capping on the PET line and check a sample before returning the line to production.',
       technician: 'Alex Morales',
-    }, section(sidel('Acceso de mantenimiento, Planta Monterrey', 'Diagnóstico', 3), true), section()),
+    }, section(sidel('Maintenance entrance, Monterrey Plant', 'Diagnóstico', 3), true), section()),
     visit({
-      id: 'FS-1047', title: 'Mantenimiento preventivo', client: 'Embotelladora Pacífico',
-      plant: 'Planta Guadalajara', city: 'Guadalajara, Jal.', date: date(7), time: '08:30',
-      address: 'Caseta de proveedores, Planta Guadalajara',
-      scope: 'Ejecutar el mantenimiento programado de la taponadora y validar el arranque en producción.',
+      id: 'FS-1047', title: 'Preventive maintenance', client: 'Embotelladora Pacífico',
+      plant: 'Guadalajara Plant', city: 'Guadalajara, Jal.', date: date(7), time: '08:30',
+      address: 'Supplier gate, Guadalajara Plant',
+      scope: 'Perform scheduled capper maintenance and verify production startup.',
       technician: 'Alex Morales',
-    }, section(sidel('Caseta de proveedores, Planta Guadalajara', 'Mantenimiento preventivo', 7), true),
-    section(arol('PET-02', 'AR-EX-20432', 'Inspeccionar cabezales, cambiar consumibles programados y documentar torque.'), true)),
+    }, section(sidel('Supplier gate, Guadalajara Plant', 'Mantenimiento preventivo', 7), true),
+    section(arol('PET-02', 'AR-EX-20432', 'Inspect the capping heads, replace consumables due for service, and record torque readings.'), true)),
     visit({
-      id: 'FS-1046', title: 'Puesta en marcha · Línea PET 3', client: 'Agua Sierra',
-      plant: 'Planta Querétaro', city: 'Querétaro, Qro.', date: date(11), time: '10:00',
-      scope: 'Preparar y ejecutar las pruebas de aceptación de la línea PET 3.',
+      id: 'FS-1046', title: 'Commissioning · PET Line 3', client: 'Agua Sierra',
+      plant: 'Querétaro Plant', city: 'Querétaro, Qro.', date: date(11), time: '10:00',
+      scope: 'Prepare and run acceptance tests for PET Line 3.',
       technician: 'Alex Morales',
-    }, section(), section(arol('PET-03', 'AR-EX-20615', 'Validar formato de tapa y preparar prueba de aceptación.'), true)),
+    }, section(), section(arol('PET-03', 'AR-EX-20615', 'Verify the cap format and prepare the acceptance test.'), true)),
     visit({
-      id: 'FS-1045', title: 'Ajuste de torque de cierre', client: 'Refrescos del Bajío',
-      plant: 'Planta León', city: 'León, Gto.', date: date(-5), time: '09:00',
-      address: 'Entrada de contratistas, Planta León',
-      scope: 'Estabilizar el torque de cierre después de un cambio de presentación.',
+      id: 'FS-1045', title: 'Capping torque adjustment', client: 'Refrescos del Bajío',
+      plant: 'León Plant', city: 'León, Gto.', date: date(-5), time: '09:00',
+      address: 'Contractor entrance, León Plant',
+      scope: 'Stabilize capping torque after a packaging format change.',
       technician: 'Alex Morales',
-    }, section(sidel('Entrada de contratistas, Planta León', 'Mantenimiento correctivo', -5), true),
-    section(arol('PET-01', 'AR-EX-20038', 'Revisar los cabezales y estabilizar el torque de cierre.'), true), section({
+    }, section(sidel('Contractor entrance, León Plant', 'Mantenimiento correctivo', -5), true),
+    section(arol('PET-01', 'AR-EX-20038', 'Check the capping heads and stabilize capping torque.'), true), section({
       checkBriefing: true, checkContacts: true, checkAccess: true, checkPpe: true, checkTools: true,
-      outcome: 'Resuelto', summary: 'Se ajustaron los cabezales y se comprobó el torque en el muestreo acordado.',
-      followUp: 'Operación verificará el torque durante el siguiente cambio de formato.',
+      outcome: 'Resuelto', summary: 'Adjusted the capping heads and verified torque using the agreed sampling plan.',
+      followUp: 'The operations team will check torque during the next format changeover.',
     }, true)),
   ];
 })();
@@ -1463,35 +1491,35 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
 
   function normalize(input, fields, required) {
     if (!knownKeys(input, fields.map(field => field.key))) {
-      fail(400, 'El formulario contiene campos desconocidos.');
+      fail(400, 'The form contains unrecognized fields.');
     }
     const result = {};
     for (const field of fields) {
       const value = input[field.key];
       if (field.type === 'checkbox') {
-        if (value !== undefined && typeof value !== 'boolean') fail(400, 'Verifica «' + field.label + '».');
-        if (required && field.required && !value) fail(400, 'Confirma «' + field.label + '».');
+        if (value !== undefined && typeof value !== 'boolean') fail(400, 'Check “' + field.label + '”.');
+        if (required && field.required && !value) fail(400, 'Confirm “' + field.label + '”.');
         if (value !== undefined) result[field.key] = value;
         continue;
       }
-      if (value !== undefined && typeof value !== 'string') fail(400, 'Verifica «' + field.label + '».');
+      if (value !== undefined && typeof value !== 'string') fail(400, 'Check “' + field.label + '”.');
       const text = value?.trim() || '';
       if (!text) {
-        if (required && field.required) fail(400, 'Completa «' + field.label + '».');
+        if (required && field.required) fail(400, 'Complete “' + field.label + '”.');
         continue;
       }
       const max = field.type === 'textarea' ? 4000 : 400;
-      if (text.length > max) fail(400, '«' + field.label + '» supera ' + max + ' caracteres.');
+      if (text.length > max) fail(400, '“' + field.label + '” exceeds ' + max + ' characters.');
       if ((field.type === 'date' && !validDate(text)) ||
           (field.type === 'time' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(text)) ||
           (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) ||
           (field.type === 'select' && !field.options.includes(text))) {
-        fail(400, 'Verifica «' + field.label + '».');
+        fail(400, 'Check “' + field.label + '”.');
       }
       result[field.key] = text;
     }
     if (result.date && result.endDate && result.endDate < result.date) {
-      fail(400, 'La fecha de fin debe ser igual o posterior al inicio.');
+      fail(400, 'The end date must be on or after the start date.');
     }
     return result;
   }
@@ -1514,7 +1542,7 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
         typeof visit.id !== 'string' || !visitId.test(visit.id) ||
         !validTimestamp(visit.createdAt) || !validTimestamp(visit.updatedAt) ||
         visit.updatedAt < visit.createdAt || !knownKeys(visit.sections, roles)) {
-      fail(400, 'La ficha tiene un identificador, fecha o estructura inválidos.');
+      fail(400, 'The visit record has an invalid ID, date, or structure.');
     }
     const general = normalize(getGeneral(visit), schema.GENERAL_FIELDS, true);
     const sections = {};
@@ -1524,7 +1552,7 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
           typeof item.submitted !== 'boolean' ||
           (item.updatedAt === null ? item.submitted :
             (!validTimestamp(item.updatedAt) || item.updatedAt < visit.createdAt || item.updatedAt > visit.updatedAt))) {
-        fail(400, 'La sección ' + role + ' contiene datos inválidos.');
+        fail(400, 'The ' + role + ' section contains invalid data.');
       }
       sections[role] = {
         data: normalize(item.data, schema.SECTION_FIELDS[role], item.submitted),
@@ -1533,7 +1561,7 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
       };
     }
     if (sections.technician.submitted && !(sections.sidel.submitted && sections.arol.submitted)) {
-      fail(400, 'La visita se cerró antes de confirmar Sidel y Arol.');
+      fail(400, 'The visit was closed before both Sidel and Arol confirmed.');
     }
     return {
       ...general, id: visit.id, createdAt: visit.createdAt, updatedAt: visit.updatedAt,
@@ -1542,16 +1570,16 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
   }
 
   function decodeBackup(text) {
-    if (typeof text !== 'string' || text.length > 16_000_000) fail(400, 'La copia supera el tamaño admitido.');
+    if (typeof text !== 'string' || text.length > 16_000_000) fail(400, 'The backup exceeds the maximum file size.');
     let data;
     try {
       data = JSON.parse(text);
     } catch {
-      fail(400, 'El archivo no contiene JSON válido.');
+      fail(400, 'The file does not contain valid JSON.');
     }
     if (!knownKeys(data, ['format', 'version', 'exportedAt', 'visits']) ||
         data.format !== kind || data.version !== 1 || !Array.isArray(data.visits)) {
-      fail(400, 'Selecciona una copia de Field Service guardada en JSON.');
+      fail(400, 'Select a Field Service backup saved as a JSON file.');
     }
     return data.visits;
   }
@@ -1588,7 +1616,7 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
   }
 
   function ensureConfig() {
-    if (!schema) fail(500, 'El formulario del piloto no está disponible.');
+    if (!schema) fail(500, 'The pilot form is unavailable.');
   }
 
   function configure(formSchema) {
@@ -1615,17 +1643,17 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
   function updateVisit(visit, { section, data, submit = false, expectedUpdatedAt } = {}) {
     const general = section === 'general';
     if ((!general && !roles.includes(section)) || typeof submit !== 'boolean') {
-      fail(400, 'Selecciona una sección válida del servicio.');
+      fail(400, 'Select a valid section of the visit.');
     }
-    if (visit.status === 'closed') fail(409, 'El servicio ya está cerrado.');
+    if (visit.status === 'closed') fail(409, 'This visit is already closed.');
     const currentAt = general ? visit.updatedAt : visit.sections[section].updatedAt;
     if (expectedUpdatedAt !== undefined && expectedUpdatedAt !== currentAt) {
-      fail(409, 'La sección cambió. Reabre el formulario antes de guardar.');
+      fail(409, 'The section changed. Reopen the form before saving.');
     }
     const normalized = normalize(data, general ? schema.GENERAL_FIELDS : schema.SECTION_FIELDS[section], general || submit);
     if (general && JSON.stringify(normalized) === JSON.stringify(getGeneral(visit))) return visit;
     if (section === 'technician' && submit && visit.status !== 'ready') {
-      fail(409, 'Sidel y Arol deben confirmar sus formularios antes del cierre.');
+      fail(409, 'Sidel and Arol must confirm their forms before you can close the visit.');
     }
     const updatedAt = new Date(Math.max(Date.now(), +new Date(visit.updatedAt) + 1)).toISOString();
     const sections = general
@@ -1656,10 +1684,10 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
     }
     const match = /^\/visits\/(SV-[A-F0-9]{16})$/.exec(endpoint);
     const visit = match && visits.get(match[1]);
-    if (!visit) fail(404, 'No encontramos esta visita en el piloto.');
+    if (!visit) fail(404, 'This visit could not be found in the pilot.');
     if (method === 'GET') return { role: 'coordinator', visit: structuredClone(visit) };
     if (method === 'PATCH' && isObject(body)) return saveVisit(updateVisit(visit, body));
-    fail(405, 'Esta operación no se puede realizar en el piloto.');
+    fail(405, 'This action is unavailable in the pilot.');
   }
 
   function exportBackup() {
@@ -1682,7 +1710,7 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
       let visit;
       try {
         visit = validateVisit(raw);
-        if (counts.get(visit.id) > 1) fail(400, 'El identificador aparece más de una vez.');
+        if (counts.get(visit.id) > 1) fail(400, 'The visit ID appears more than once.');
       } catch {
         report.invalid++;
         continue;
@@ -1717,69 +1745,82 @@ body:has(#pilot-storage-notice:not([hidden])) #pilot-storage-status::before {
 (function () {
 'use strict';
 const GENERAL_FIELDS = [
-  { key: 'title', label: 'Servicio solicitado', group: 'Servicio', required: true, placeholder: 'Ej. Ajuste de cabezales de taponado' },
-  { key: 'scope', label: 'Motivo y alcance inicial', type: 'textarea', group: 'Servicio', required: true, placeholder: 'Qué ocurre, qué trabajo se solicita y qué resultado se espera' },
-  { key: 'client', label: 'Cliente', group: 'Ubicación', required: true, placeholder: 'Empresa cliente' },
-  { key: 'plant', label: 'Planta', group: 'Ubicación', required: true, placeholder: 'Nombre de la planta o sede' },
-  { key: 'city', label: 'Ciudad / estado', group: 'Ubicación', placeholder: 'Ej. Monterrey, NL' },
-  { key: 'address', label: 'Dirección de la planta', group: 'Ubicación', placeholder: 'Calle, número y acceso' },
-  { key: 'date', label: 'Fecha de inicio', type: 'date', group: 'Agenda', required: true },
-  { key: 'endDate', label: 'Fecha de fin', type: 'date', group: 'Agenda' },
-  { key: 'time', label: 'Hora de inicio', type: 'time', group: 'Agenda', required: true },
-  { key: 'timeZone', label: 'Zona horaria', group: 'Agenda', placeholder: 'Ej. Hora del centro de México' },
-  { key: 'technician', label: 'Técnico asignado', group: 'Agenda', required: true },
+  { key: 'title', label: 'Requested service', group: 'Service', required: true, placeholder: 'e.g., Adjust capping heads' },
+  { key: 'scope', label: 'Reason for visit and initial scope', type: 'textarea', group: 'Service', required: true, placeholder: 'Describe the issue, the work requested, and the expected outcome' },
+  { key: 'client', label: 'Customer', group: 'Location', required: true, placeholder: 'Customer company name' },
+  { key: 'plant', label: 'Plant', group: 'Location', required: true, placeholder: 'Plant or site name' },
+  { key: 'city', label: 'City / state', group: 'Location', placeholder: 'e.g., Monterrey, Nuevo León' },
+  { key: 'address', label: 'Plant address', group: 'Location', placeholder: 'Street address and entry point' },
+  { key: 'date', label: 'Start date', type: 'date', group: 'Schedule', required: true },
+  { key: 'endDate', label: 'End date', type: 'date', group: 'Schedule' },
+  { key: 'time', label: 'Start time', type: 'time', group: 'Schedule', required: true },
+  { key: 'timeZone', label: 'Time zone', group: 'Schedule', placeholder: 'e.g., Central Mexico time' },
+  { key: 'technician', label: 'Assigned technician', group: 'Schedule', required: true },
 ];
 
 const SECTION_FIELDS = {
   sidel: [
-    { key: 'intervention', label: 'Tipo de intervención', type: 'select', group: 'Intervención', required: true, options: ['Diagnóstico', 'Mantenimiento preventivo', 'Mantenimiento correctivo', 'Instalación o puesta en marcha', 'Capacitación', 'Otro'] },
-    { key: 'address', label: 'Dirección confirmada de la planta', group: 'Intervención', required: true },
-    { key: 'ipmName', label: 'Nombre del IPM', group: 'Contactos', required: true },
-    { key: 'ipmCompany', label: 'Empresa del IPM', group: 'Contactos' },
-    { key: 'ipmPhone', label: 'Teléfono del IPM', type: 'tel', group: 'Contactos', required: true },
-    { key: 'siteLeadName', label: 'Nombre del líder en sitio', group: 'Contactos', required: true },
-    { key: 'siteLeadCompany', label: 'Empresa del líder en sitio', group: 'Contactos' },
-    { key: 'siteLeadPhone', label: 'Teléfono del líder en sitio', type: 'tel', group: 'Contactos', required: true },
-    { key: 'clientContact', label: 'Nombre del contacto local del cliente', group: 'Contactos', required: true },
-    { key: 'clientPhone', label: 'Teléfono del contacto local', type: 'tel', group: 'Contactos', required: true },
-    { key: 'sidelTeam', label: 'Personal de Sidel', type: 'textarea', group: 'Equipo en sitio', required: true, placeholder: 'Nombre y función de cada persona. Indica quién lidera el equipo y si participa a distancia.' },
-    { key: 'ppeGlasses', label: 'Lentes de seguridad', type: 'checkbox', group: 'Acceso y seguridad' },
-    { key: 'ppeVest', label: 'Chaleco reflejante', type: 'checkbox', group: 'Acceso y seguridad' },
-    { key: 'ppeShoes', label: 'Calzado de seguridad', type: 'checkbox', group: 'Acceso y seguridad' },
-    { key: 'ppeHelmet', label: 'Casco', type: 'checkbox', group: 'Acceso y seguridad' },
-    { key: 'trainingDate', label: 'Fecha de inducción de seguridad', type: 'date', group: 'Acceso y seguridad' },
-    { key: 'trainingTime', label: 'Hora de inducción', type: 'time', group: 'Acceso y seguridad' },
-    { key: 'siteNotes', label: 'Acceso, condiciones especiales y notas', type: 'textarea', group: 'Acceso y seguridad', placeholder: 'Documentos de acceso, punto de encuentro, EPP adicional o restricciones de planta' },
-    { key: 'confirmedBy', label: 'Nombre de quien confirma', group: 'Confirmación de Sidel', required: true },
-    { key: 'confirmedEmail', label: 'Correo de quien confirma', type: 'email', group: 'Confirmación de Sidel', required: true },
+    { key: 'intervention', label: 'Service type', type: 'select', group: 'Service details', required: true, options: ['Diagnóstico', 'Mantenimiento preventivo', 'Mantenimiento correctivo', 'Instalación o puesta en marcha', 'Capacitación', 'Otro'] },
+    { key: 'address', label: 'Confirmed plant address', group: 'Service details', required: true },
+    { key: 'ipmName', label: 'IPM name', group: 'Contacts', required: true },
+    { key: 'ipmCompany', label: 'IPM company', group: 'Contacts' },
+    { key: 'ipmPhone', label: 'IPM phone number', type: 'tel', group: 'Contacts', required: true },
+    { key: 'siteLeadName', label: 'Site lead name', group: 'Contacts', required: true },
+    { key: 'siteLeadCompany', label: 'Site lead company', group: 'Contacts' },
+    { key: 'siteLeadPhone', label: 'Site lead phone number', type: 'tel', group: 'Contacts', required: true },
+    { key: 'clientContact', label: 'On-site customer contact name', group: 'Contacts', required: true },
+    { key: 'clientPhone', label: 'On-site customer contact phone number', type: 'tel', group: 'Contacts', required: true },
+    { key: 'sidelTeam', label: 'Sidel team', type: 'textarea', group: 'Site team', required: true, placeholder: 'List each person and their role. Identify the team lead and indicate who will participate remotely.' },
+    { key: 'ppeGlasses', label: 'Safety glasses', type: 'checkbox', group: 'Access and safety' },
+    { key: 'ppeVest', label: 'High-visibility vest', type: 'checkbox', group: 'Access and safety' },
+    { key: 'ppeShoes', label: 'Safety footwear', type: 'checkbox', group: 'Access and safety' },
+    { key: 'ppeHelmet', label: 'Hard hat', type: 'checkbox', group: 'Access and safety' },
+    { key: 'trainingDate', label: 'Safety induction date', type: 'date', group: 'Access and safety' },
+    { key: 'trainingTime', label: 'Safety induction time', type: 'time', group: 'Access and safety' },
+    { key: 'siteNotes', label: 'Site access instructions and special conditions', type: 'textarea', group: 'Access and safety', placeholder: 'Include entry documents, the meeting point, additional PPE, and any plant restrictions' },
+    { key: 'confirmedBy', label: 'Confirmed by', group: 'Sidel confirmation', required: true },
+    { key: 'confirmedEmail', label: 'Confirmation contact email', type: 'email', group: 'Sidel confirmation', required: true },
   ],
   arol: [
-    { key: 'lineNumber', label: 'Número o identificador de línea', group: 'Equipo', required: true },
-    { key: 'machineSerial', label: 'Número de serie de la taponadora', group: 'Equipo', required: true },
-    { key: 'leadFse', label: 'FSE líder', group: 'Equipo' },
-    { key: 'assignedTeam', label: 'Personal de Arol', type: 'textarea', group: 'Equipo', required: true, placeholder: 'Nombre y función de cada persona, incluida la modalidad presencial o remota' },
-    { key: 'workScope', label: 'Trabajos técnicos previstos', type: 'textarea', group: 'Preparación técnica', required: true },
-    { key: 'symptoms', label: 'Síntomas, alarmas o antecedentes', type: 'textarea', group: 'Preparación técnica', placeholder: 'Describe la falla y cuándo ocurre, si aplica' },
-    { key: 'partsAndTools', label: 'Refacciones y herramientas necesarias', type: 'textarea', group: 'Preparación técnica', required: true, placeholder: 'Indica qué debe llevar el técnico y qué se encuentra ya en planta' },
-    { key: 'arolNotes', label: 'Documentación y notas técnicas', type: 'textarea', group: 'Preparación técnica', placeholder: 'Incluye referencias a manuales, procedimientos o identificadores de archivos' },
-    { key: 'confirmedBy', label: 'Nombre de quien confirma', group: 'Confirmación de Arol', required: true },
-    { key: 'confirmedEmail', label: 'Correo de quien confirma', type: 'email', group: 'Confirmación de Arol', required: true },
+    { key: 'lineNumber', label: 'Line number or ID', group: 'Equipment', required: true },
+    { key: 'machineSerial', label: 'Capper serial number', group: 'Equipment', required: true },
+    { key: 'leadFse', label: 'Lead field service engineer', group: 'Equipment' },
+    { key: 'assignedTeam', label: 'Arol team', type: 'textarea', group: 'Equipment', required: true, placeholder: 'List each person, their role, and whether they will join on site or remotely' },
+    { key: 'workScope', label: 'Planned technical work', type: 'textarea', group: 'Technical preparation', required: true },
+    { key: 'symptoms', label: 'Symptoms, alarms, or service history', type: 'textarea', group: 'Technical preparation', placeholder: 'Describe the fault and when it occurs, if applicable' },
+    { key: 'partsAndTools', label: 'Required spare parts and tools', type: 'textarea', group: 'Technical preparation', required: true, placeholder: 'List what the technician should bring and what is already available on site' },
+    { key: 'arolNotes', label: 'Documentation and technical notes', type: 'textarea', group: 'Technical preparation', placeholder: 'Include references to manuals, procedures, or file IDs' },
+    { key: 'confirmedBy', label: 'Confirmed by', group: 'Arol confirmation', required: true },
+    { key: 'confirmedEmail', label: 'Confirmation contact email', type: 'email', group: 'Arol confirmation', required: true },
   ],
   technician: [
-    { key: 'checkBriefing', label: 'Revisé el alcance, la línea y la taponadora', type: 'checkbox', group: 'Lista antes de salir' },
-    { key: 'checkContacts', label: 'Tengo la agenda y los contactos en planta', type: 'checkbox', group: 'Lista antes de salir' },
-    { key: 'checkAccess', label: 'Confirmé el acceso y la inducción de seguridad', type: 'checkbox', group: 'Lista antes de salir' },
-    { key: 'checkPpe', label: 'Tengo el equipo de protección requerido', type: 'checkbox', group: 'Lista antes de salir' },
-    { key: 'checkTools', label: 'Verifiqué las herramientas y refacciones', type: 'checkbox', group: 'Lista antes de salir' },
-    { key: 'outcome', label: 'Resultado del servicio', type: 'select', group: 'Reporte de visita', required: true, options: ['Resuelto', 'Atendido con seguimiento', 'Visita reprogramada', 'Sin intervención'] },
-    { key: 'summary', label: 'Trabajo realizado y hallazgos', type: 'textarea', group: 'Reporte de visita', required: true },
-    { key: 'followUp', label: 'Pendientes y responsable del seguimiento', type: 'textarea', group: 'Reporte de visita' },
+    { key: 'checkBriefing', label: 'I reviewed the scope, the line, and the capper', type: 'checkbox', group: 'Pre-visit checklist' },
+    { key: 'checkContacts', label: 'I have the schedule and on-site contacts', type: 'checkbox', group: 'Pre-visit checklist' },
+    { key: 'checkAccess', label: 'I confirmed site access and the safety induction', type: 'checkbox', group: 'Pre-visit checklist' },
+    { key: 'checkPpe', label: 'I have the required personal protective equipment', type: 'checkbox', group: 'Pre-visit checklist' },
+    { key: 'checkTools', label: 'I checked the tools and spare parts', type: 'checkbox', group: 'Pre-visit checklist' },
+    { key: 'outcome', label: 'Service outcome', type: 'select', group: 'Visit report', required: true, options: ['Resuelto', 'Atendido con seguimiento', 'Visita reprogramada', 'Sin intervención'] },
+    { key: 'summary', label: 'Work performed and findings', type: 'textarea', group: 'Visit report', required: true },
+    { key: 'followUp', label: 'Open items and follow-up owner', type: 'textarea', group: 'Visit report' },
   ],
 };
 
-const ROLE_NAMES = { coordinator: 'Coordinación', sidel: 'Sidel', arol: 'Arol', technician: 'Técnico' };
+const FIELD_OPTION_LABELS = Object.freeze({
+  'Diagnóstico': 'Diagnosis',
+  'Mantenimiento preventivo': 'Preventive maintenance',
+  'Mantenimiento correctivo': 'Corrective maintenance',
+  'Instalación o puesta en marcha': 'Installation or commissioning',
+  'Capacitación': 'Training',
+  'Otro': 'Other',
+  'Resuelto': 'Resolved',
+  'Atendido con seguimiento': 'Completed with follow-up',
+  'Visita reprogramada': 'Visit rescheduled',
+  'Sin intervención': 'No work performed',
+});
+
+const ROLE_NAMES = { coordinator: 'Coordination', sidel: 'Sidel', arol: 'Arol', technician: 'Technician' };
 const SECTIONS = ['sidel', 'arol', 'technician'];
-const STATUS = { pending: 'Pendiente', ready: 'Listo para visita', closed: 'Cerrado' };
+const STATUS = { pending: 'Pending Confirmation', ready: 'Ready for Visit', closed: 'Closed' };
 const pilot = window.FIELD_SERVICE_PILOT;
 pilot.configure({ GENERAL_FIELDS, SECTION_FIELDS });
 const $ = (selector) => document.querySelector(selector);
@@ -1813,6 +1854,10 @@ function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 }
 
+function optionLabel(value) {
+  return Object.hasOwn(FIELD_OPTION_LABELS, value) ? FIELD_OPTION_LABELS[value] : value;
+}
+
 function sectionOf(visit, section) {
   return visit.sections?.[section] || { data: {}, submitted: false, updatedAt: null };
 }
@@ -1823,15 +1868,15 @@ function statusOf(visit) {
 }
 
 function dateLabel(value, short = false) {
-  if (!value) return 'Por programar';
+  if (!value) return 'Not scheduled';
   const date = new Date(value.length === 10 ? value + 'T12:00:00' : value);
-  if (Number.isNaN(date.valueOf())) return 'Por programar';
-  return new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: short ? 'short' : 'long', year: 'numeric' }).format(date);
+  if (Number.isNaN(date.valueOf())) return 'Not scheduled';
+  return new Intl.DateTimeFormat('en-US', { day: 'numeric', month: short ? 'short' : 'long', year: 'numeric' }).format(date);
 }
 
 function completeDate(visit) {
   const day = dateLabel(visit.date);
-  const range = visit.endDate && visit.endDate !== visit.date ? ' al ' + dateLabel(visit.endDate) : '';
+  const range = visit.endDate && visit.endDate !== visit.date ? ' to ' + dateLabel(visit.endDate) : '';
   const time = visit.time ? ', ' + visit.time + ' h' : '';
   const zone = visit.timeZone ? ' (' + visit.timeZone + ')' : '';
   return day + range + time + zone;
@@ -1853,7 +1898,7 @@ function showToast(message) {
 
 function updateStorageStatus() {
   const status = $('#pilot-storage-status');
-  if (status) status.textContent = pilot.persistent ? 'En este dispositivo' : 'Memoria temporal';
+  if (status) status.textContent = pilot.persistent ? 'On this device' : 'Temporary storage';
   const notice = $('#pilot-storage-notice');
   if (notice) notice.hidden = pilot.persistent;
 }
@@ -1863,7 +1908,7 @@ function dashboardItems() {
 }
 
 function normalize(value) {
-  return String(value ?? '').toLocaleLowerCase('es-MX').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return String(value ?? '').toLocaleLowerCase('en-US').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
 function renderDashboard() {
@@ -1887,22 +1932,22 @@ function renderDashboard() {
   const demoLabel = $('#demo-label');
   if (demoLabel) demoLabel.hidden = !filtered.some((visit) => visit.sample);
   const count = $('#service-count');
-  if (count) count.textContent = filtered.length === 1 ? '1 servicio' : filtered.length + ' servicios';
+  if (count) count.textContent = filtered.length === 1 ? '1 service' : filtered.length + ' services';
   list.innerHTML = filtered.map(renderRow).join('') || '<tr><td colspan="6"><div class="wf-empty">' +
-    icon('clipboard', 26) + '<strong>No hay servicios que coincidan</strong><span>Prueba otra búsqueda o cambia el filtro.</span><button type="button" class="wf-btn wf-btn-outline" data-action="clear-filters">Limpiar filtros</button></div></td></tr>';
+    icon('clipboard', 26) + '<strong>No matching services</strong><span>Try another search or change the filter.</span><button type="button" class="wf-btn wf-btn-outline" data-action="clear-filters">Clear filters</button></div></td></tr>';
 }
 
 function renderRow(visit) {
   const id = escapeHtml(visit.id);
   const title = escapeHtml(visit.title);
   const dots = ['sidel', 'arol'].map((role) => {
-    const label = ROLE_NAMES[role] + (sectionOf(visit, role).submitted ? ' confirmado' : ' pendiente');
+    const label = ROLE_NAMES[role] + (sectionOf(visit, role).submitted ? ' confirmed' : ' pending');
     return '<span class="role-dot ' + (sectionOf(visit, role).submitted ? 'is-complete' : 'is-pending') + '" title="' + label + '" role="img" aria-label="' + label + '">' + ROLE_NAMES[role][0] + '</span>';
   }).join('');
-  return '<tr><td><span class="row-id">' + id + (visit.sample ? ' · Ejemplo' : '') + '</span><button type="button" class="service-title" data-action="open" data-id="' + id + '">' + title + '</button></td>' +
+  return '<tr><td><span class="row-id">' + id + (visit.sample ? ' · Sample' : '') + '</span><button type="button" class="service-title" data-action="open" data-id="' + id + '">' + title + '</button></td>' +
     '<td><span class="row-primary">' + escapeHtml(visit.plant || visit.client) + '</span><span class="row-secondary">' + escapeHtml(visit.city || visit.client) + '</span></td>' +
-    '<td class="row-date">' + escapeHtml(dateLabel(visit.date, true)) + '</td><td><div class="role-dots" role="group" aria-label="Validaciones">' + dots + '</div></td>' +
-    '<td>' + statusBadge(visit) + '</td><td><button type="button" class="row-open" data-action="open" data-id="' + id + '" aria-label="Abrir ' + title + '">' + icon('eye', 17) + '</button></td></tr>';
+    '<td class="row-date">' + escapeHtml(dateLabel(visit.date, true)) + '</td><td><div class="role-dots" role="group" aria-label="Confirmations">' + dots + '</div></td>' +
+    '<td>' + statusBadge(visit) + '</td><td><button type="button" class="row-open" data-action="open" data-id="' + id + '" aria-label="Open ' + title + '">' + icon('eye', 17) + '</button></td></tr>';
 }
 
 async function loadDashboard() {
@@ -1956,7 +2001,7 @@ function switchPage(page, label) {
 
 function detailMessage(message) {
   $('#detail').innerHTML = '<section class="wf-error">' + icon('warning', 32) + '<h1>' + escapeHtml(message) +
-    '</h1><div class="wf-actions"><button type="button" class="wf-btn wf-btn-outline" data-action="services">Ver servicios</button></div></section>';
+    '</h1><div class="wf-actions"><button type="button" class="wf-btn wf-btn-outline" data-action="services">View services</button></div></section>';
 }
 
 async function showRoute() {
@@ -1964,7 +2009,7 @@ async function showRoute() {
   const version = ++state.routeVersion;
   state.current = null;
   if (inDashboard(route.page)) {
-    switchPage(route.page, route.page === 'services' ? 'Servicios' : 'Resumen');
+    switchPage(route.page, route.page === 'services' ? 'Services' : 'Overview');
     renderDashboard();
     if (route.page === 'services') requestAnimationFrame(() => $('#services')?.scrollIntoView({ block: 'start' }));
     else window.scrollTo({ top: 0 });
@@ -1972,18 +2017,18 @@ async function showRoute() {
   }
   window.scrollTo({ top: 0 });
   if (route.page === 'new') {
-    switchPage('new', 'Nuevo servicio');
+    switchPage('new', 'New Service');
     renderCreate();
     return;
   }
   if (route.page === 'guide') {
-    switchPage('guide', 'Guía de uso');
+    switchPage('guide', 'Preparation Guide');
     renderGuide();
     return;
   }
-  switchPage('visit', 'Ficha del servicio');
+  switchPage('visit', 'Service Brief');
   if (route.page !== 'visit' || !route.id) {
-    detailMessage('Abre una ficha desde el panel de servicios.');
+    detailMessage('Open a service from the dashboard.');
     return;
   }
   try {
@@ -1998,23 +2043,23 @@ async function showRoute() {
 }
 
 function renderCreate() {
-  $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="services">' + icon('back', 17) + ' Servicios</button>' +
-    '<header class="wf-page-title"><div class="wf-eyebrow">Coordinación</div><h1>Nuevo servicio</h1><p>Registra el motivo, la planta, la agenda y el técnico asignado. Luego completa los formularios de Sidel y Arol desde la ficha.</p></header>' +
+  $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="services">Back to services</button>' +
+    '<header class="wf-page-title"><div class="wf-eyebrow">Coordination</div><h1>New Service</h1><p>Enter the reason for the visit, the plant, the schedule, and the assigned technician. Then open the service brief to complete the Sidel and Arol forms.</p></header>' +
     '<form class="wf-form" data-form="create" novalidate>' + groupFields(GENERAL_FIELDS, {}) + '<p class="wf-form-error" role="alert" hidden></p>' +
-    '<div class="wf-actions"><button type="button" class="wf-btn wf-btn-outline" data-action="services">Cancelar</button><button type="submit" class="wf-btn wf-btn-primary" value="create">Crear servicio</button></div></form></div>';
+    '<div class="wf-actions"><button type="button" class="wf-btn wf-btn-outline" data-action="services">Cancel</button><button type="submit" class="wf-btn wf-btn-primary" value="create">Create service</button></div></form></div>';
 }
 
 function renderGuide() {
   const sample = state.samples.keys().next().value;
-  $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="home">Volver al resumen</button>' +
-    '<header class="wf-page-title"><h1>Guía de preparación</h1><p>Prueba la coordinación de una visita en este navegador.</p></header><div class="wf-guide">' +
-    guideCard('calendar', 'Crea el servicio', 'Registra el motivo, la planta, el horario y el técnico. También puedes empezar con un servicio de ejemplo.') +
-    guideCard('clipboard', 'Completa Sidel y Arol', 'Abre sus pestañas en la misma ficha. Sidel confirma los contactos, el acceso y la seguridad. Arol confirma el equipo, el alcance y las herramientas.') +
-    guideCard('check', 'Prepara y cierra la visita', 'Con ambas confirmaciones, revisa la ficha y tu lista antes de salir. Después, completa el reporte técnico y cierra la visita.') +
-    guideCard('download', 'Respalda el trabajo', 'Los servicios se guardan en este navegador cuando admite almacenamiento para archivos locales. Si cambias de navegador o mueves el HTML, tus servicios podrían dejar de aparecer. Exporta un respaldo JSON para recuperarlos.') +
-    '</div><div class="wf-actions">' + (sample ? '<a class="wf-btn wf-btn-outline wf-link-btn" href="' + visitHref(sample) + '">Abrir servicio de ejemplo</a>' : '') +
-    '<button type="button" class="wf-btn wf-btn-primary" data-action="backup">Abrir respaldo</button></div>' +
-    guideCard('stack', 'Para implementación de TI', 'Para trabajar desde varios dispositivos con cuentas de Sidel y Arol, se requiere identidad corporativa, permisos por rol, almacenamiento compartido e historial de cambios.') + '</div>';
+  $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="home">Back to overview</button>' +
+    '<header class="wf-page-title"><h1>Preparation Guide</h1><p>Practice coordinating a service visit in this browser.</p></header><div class="wf-guide">' +
+    guideCard('calendar', 'Create a service', 'Enter the reason for the visit, the plant, the schedule, and the assigned technician. You can also start with a sample service.') +
+    guideCard('clipboard', 'Complete the Sidel and Arol forms', 'Open each company’s tab in the service brief. Sidel confirms contacts, site access, and safety requirements. Arol confirms the equipment, work scope, and tools.') +
+    guideCard('check', 'Prepare for and close the visit', 'Once both companies confirm, review the brief and complete your pre-visit checklist. After the visit, complete the technician report and close the service.') +
+    guideCard('download', 'Back up your work', 'This browser saves your services if it supports storage for local files. If you switch browsers or move the HTML file, your services may no longer appear. Export a JSON backup so you can restore them.') +
+    '</div><div class="wf-actions">' + (sample ? '<a class="wf-btn wf-btn-outline wf-link-btn" href="' + visitHref(sample) + '">Open a sample service</a>' : '') +
+    '<button type="button" class="wf-btn wf-btn-primary" data-action="backup">Open backups</button></div>' +
+    guideCard('stack', 'For your IT team', 'A shared rollout across devices would require company sign-in, role-based permissions, shared storage, and a change history.') + '</div>';
 }
 
 function guideCard(symbol, title, copy) {
@@ -2025,14 +2070,14 @@ function renderCurrent() {
   const current = state.current;
   const { visit, route } = current;
   const section = route.section || 'summary';
-  const label = visit.sample ? 'Visita de ejemplo' : 'Visita local';
-  const actions = section === 'summary' ? '<button type="button" class="wf-btn wf-btn-outline wf-print" data-action="print">' + icon('printer', 16) + ' Imprimir ficha</button>' : '';
-  const tabs = [['summary', 'Ficha del servicio'], ['general', 'Datos generales'], ['sidel', 'Formulario Sidel'], ['arol', 'Formulario Arol'], ['technician', 'Reporte técnico']];
-  $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="services">Volver a servicios</button>' +
+  const label = visit.sample ? 'Sample visit' : 'Local visit';
+  const actions = section === 'summary' ? '<button type="button" class="wf-btn wf-btn-outline wf-print" data-action="print">' + icon('printer', 16) + ' Print service brief</button>' : '';
+  const tabs = [['summary', 'Service Brief'], ['general', 'General Details'], ['sidel', 'Sidel Form'], ['arol', 'Arol Form'], ['technician', 'Technician Report']];
+  $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="services">Back to services</button>' +
     '<header class="wf-page-title wf-visit-title"><div><div class="wf-eyebrow">' + escapeHtml(visit.id) + ' <span>·</span> ' + label + '</div><h1>' + escapeHtml(visit.title) +
     '</h1><p>' + escapeHtml([visit.client, visit.plant, visit.city].filter(Boolean).join(' · ')) + '</p></div><div class="wf-actions">' + statusBadge(visit) + actions + '</div></header>' +
-    (visit.sample ? '<div class="wf-notice wf-sample-note">' + icon('clipboard') + '<span>Puedes practicar con este ejemplo. Los cambios del ejemplo duran hasta que cierres o recargues la aplicación.</span></div>' : '') +
-    '<nav class="wf-tabs" aria-label="Secciones de la ficha">' + tabs.map(([key, title]) => '<a href="' + visitHref(visit.id, key) + '"' +
+    (visit.sample ? '<div class="wf-notice wf-sample-note">' + icon('clipboard') + '<span>Use this sample to practice. Sample edits reset when you close or reload the app.</span></div>' : '') +
+    '<nav class="wf-tabs" aria-label="Service brief sections">' + tabs.map(([key, title]) => '<a href="' + visitHref(visit.id, key) + '"' +
       (section === key ? ' aria-current="page"' : '') + '>' + title + '</a>').join('') + '</nav>' +
     (section === 'summary' ? renderSummary(current) : renderSection(current, section)) + '</div>';
 }
@@ -2040,15 +2085,15 @@ function renderCurrent() {
 function workflowCard(current, section) {
   const { visit } = current;
   const info = sectionOf(visit, section);
-  const names = { sidel: 'Sidel', arol: 'Arol', technician: 'Reporte técnico' };
-  const descriptions = { sidel: 'Agenda, acceso y contactos en planta', arol: 'Equipo, trabajos y refacciones', technician: 'Preparación y cierre en campo' };
+  const names = { sidel: 'Sidel', arol: 'Arol', technician: 'Technician Report' };
+  const descriptions = { sidel: 'Schedule, site access, and plant contacts', arol: 'Equipment, planned work, and spare parts', technician: 'Pre-visit checklist and service closeout' };
   const filled = SECTION_FIELDS[section].filter((field) => field.required && info.data?.[field.key]).length;
   const required = SECTION_FIELDS[section].filter((field) => field.required).length;
   const roleSymbol = section === 'technician' ? icon('clipboard', 18) : names[section][0];
   return '<article class="wf-card wf-stage"><div class="wf-stage-top"><span class="wf-stage-avatar wf-stage-' + section + '">' + roleSymbol + '</span><div><h3>' + names[section] + '</h3><p>' + descriptions[section] + '</p></div></div>' +
     '<div class="wf-stage-bottom"><span class="wf-stage-status' + (info.submitted ? ' is-confirmed' : '') + '">' +
-    (info.submitted ? icon('check', 15) + ' ' + (section === 'technician' ? 'Cerrado' : 'Confirmado') : filled ? 'Borrador · ' + filled + ' de ' + required : 'Por completar') + '</span>' +
-    '<a href="' + visitHref(visit.id, section) + '" class="wf-stage-link">' + (info.submitted ? 'Revisar' : 'Completar') + '<span class="wf-visually-hidden"> ' + names[section] + '</span></a></div></article>';
+    (info.submitted ? icon('check', 15) + ' ' + (section === 'technician' ? 'Closed' : 'Confirmed') : filled ? 'Draft · ' + filled + ' of ' + required : 'Not started') + '</span>' +
+    '<a href="' + visitHref(visit.id, section) + '" class="wf-stage-link">' + (info.submitted ? 'Review' : 'Complete') + '<span class="wf-visually-hidden"> ' + names[section] + '</span></a></div></article>';
 }
 
 function fact(label, value, html = false) {
@@ -2057,7 +2102,7 @@ function fact(label, value, html = false) {
 }
 
 function groupFact(label, value, symbol) {
-  return '<div class="wf-key-fact"><span class="wf-icon-block">' + icon(symbol) + '</span><div><dt>' + label + '</dt><dd>' + (value || 'Por confirmar') + '</dd></div></div>';
+  return '<div class="wf-key-fact"><span class="wf-icon-block">' + icon(symbol) + '</span><div><dt>' + label + '</dt><dd>' + (value || 'To be confirmed') + '</dd></div></div>';
 }
 
 function phoneContact(name, company, phone) {
@@ -2068,7 +2113,7 @@ function phoneContact(name, company, phone) {
 
 function confirmedStamp(section, technician = false) {
   if (!section.submitted) return '';
-  return (technician ? 'Cierre registrado' : 'Confirmado por ' + (section.data?.confirmedBy || 'el responsable')) + (section.updatedAt ? ' el ' + dateLabel(section.updatedAt) : '');
+  return (technician ? 'Visit closed' : 'Confirmed by ' + (section.data?.confirmedBy || 'the designated contact')) + (section.updatedAt ? ' on ' + dateLabel(section.updatedAt) : '');
 }
 
 function dataCard(symbol, title, facts, fallback) {
@@ -2085,35 +2130,35 @@ function renderSummary(current) {
   const a = arol.data || {};
   const t = tech.data || {};
   const pending = ['sidel', 'arol'].filter((name) => !sectionOf(visit, name).submitted).map((name) => ROLE_NAMES[name]);
-  const readiness = pending.length ? 'Falta la confirmación de ' + pending.join(' y ') + '.' : tech.submitted ? 'El técnico registró el cierre del servicio.' : 'Sidel y Arol confirmaron sus formularios. Revisa la ficha antes de salir.';
+  const readiness = pending.length ? 'Awaiting confirmation from ' + pending.join(' and ') + '.' : tech.submitted ? 'The technician closed this service.' : 'Sidel and Arol have confirmed. Review the brief before heading to the plant.';
   const address = s.address || visit.address;
-  const mapLink = address ? '<a class="wf-map" href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent([address, visit.city].filter(Boolean).join(', ')) + '" target="_blank" rel="noopener noreferrer">Abrir mapa</a>' : '';
+  const mapLink = address ? '<a class="wf-map" href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent([address, visit.city].filter(Boolean).join(', ')) + '" target="_blank" rel="noopener noreferrer">Open map</a>' : '';
   const ppe = SECTION_FIELDS.sidel.filter((field) => field.type === 'checkbox' && s[field.key]).map((field) => field.label).join(', ');
   const checklist = SECTION_FIELDS.technician.filter((field) => field.type === 'checkbox');
-  return '<section class="wf-block"><div class="wf-block-title"><div><h2>Preparación del servicio</h2><p>' + readiness + '</p></div></div><div class="wf-stage-grid">' +
+  return '<section class="wf-block"><div class="wf-block-title"><div><h2>Visit Readiness</h2><p>' + readiness + '</p></div></div><div class="wf-stage-grid">' +
     SECTIONS.map((name) => workflowCard(current, name)).join('') + '</div></section>' +
-    '<section class="wf-block"><div class="wf-block-title"><div><h2>Información para la visita</h2><p>Consulta el motivo, la agenda, los contactos y el equipo antes de salir.</p></div></div>' +
+    '<section class="wf-block"><div class="wf-block-title"><div><h2>Visit Details</h2><p>Review the reason for the visit, the schedule, the contacts, and the equipment before heading to the plant.</p></div></div>' +
     '<article class="wf-card wf-overview"><dl class="wf-key-facts">' +
-    groupFact('Agenda', escapeHtml(completeDate(visit)), 'calendar') +
-    groupFact('Ubicación', (address ? escapeHtml(address) + ' ' + mapLink : escapeHtml([visit.plant, visit.city].filter(Boolean).join(' · '))), 'pin') +
-    groupFact('Técnico asignado', escapeHtml(visit.technician), 'clipboard') + '</dl><div class="wf-scope"><h3>Motivo y alcance inicial</h3><p>' + escapeHtml(visit.scope || 'Pendiente de definir.') + '</p></div></article>' +
+    groupFact('Schedule', escapeHtml(completeDate(visit)), 'calendar') +
+    groupFact('Location', (address ? escapeHtml(address) + ' ' + mapLink : escapeHtml([visit.plant, visit.city].filter(Boolean).join(' · '))), 'pin') +
+    groupFact('Assigned technician', escapeHtml(visit.technician), 'clipboard') + '</dl><div class="wf-scope"><h3>Reason for visit and initial scope</h3><p>' + escapeHtml(visit.scope || 'To be determined.') + '</p></div></article>' +
     '<div class="wf-data-grid">' +
-    dataCard('pin', 'Datos de Sidel',
-      fact('Tipo de intervención', s.intervention) + fact('IPM', phoneContact(s.ipmName, s.ipmCompany, s.ipmPhone), true) +
-      fact('Líder en sitio', phoneContact(s.siteLeadName, s.siteLeadCompany, s.siteLeadPhone), true) +
-      fact('Contacto local', phoneContact(s.clientContact, '', s.clientPhone), true) + fact('Personal de Sidel', s.sidelTeam) +
-      fact('Equipo de protección', ppe || (sidel.submitted ? 'Consulta los requisitos con el contacto de planta' : '')) +
-      fact('Inducción de seguridad', s.trainingDate ? dateLabel(s.trainingDate) + (s.trainingTime ? ', ' + s.trainingTime + ' h' : '') : s.trainingTime) +
-      fact('Acceso y notas', s.siteNotes) + fact('Validación', confirmedStamp(sidel)), 'El formulario de Sidel todavía está por completar.') +
-    dataCard('stack', 'Datos de Arol',
-      fact('Número de línea', a.lineNumber) + fact('Serie de taponadora', a.machineSerial) + fact('FSE líder', a.leadFse) +
-      fact('Personal de Arol', a.assignedTeam) + fact('Trabajos previstos', a.workScope) + fact('Síntomas y antecedentes', a.symptoms) +
-      fact('Refacciones y herramientas', a.partsAndTools) + fact('Notas técnicas', a.arolNotes) + fact('Validación', confirmedStamp(arol)), 'El formulario de Arol todavía está por completar.') +
-    '</div></section><section class="wf-block"><div class="wf-block-title"><div><h2>Técnico en campo</h2></div></div><div class="wf-data-grid"><article class="wf-card wf-data"><header><span class="wf-icon-block">' +
-    icon('check') + '</span><h3>Lista antes de salir</h3></header><ul class="wf-checklist">' + checklist.map((field) => '<li><span class="wf-check-item' +
-      (t[field.key] ? ' is-complete' : '') + '" aria-label="' + (t[field.key] ? 'Completado' : 'Pendiente') + '">' + (t[field.key] ? icon('check', 13) : '') + '</span>' + field.label + '</li>').join('') +
-    '</ul></article>' + dataCard('clipboard', 'Reporte de visita', fact('Resultado', t.outcome) + fact('Trabajo y hallazgos', t.summary) + fact('Seguimiento', t.followUp) +
-      fact('Estado', confirmedStamp(tech, true)), 'El técnico aún no ha registrado el reporte de visita.') + '</div></section>';
+    dataCard('pin', 'Sidel Details',
+      fact('Intervention type', optionLabel(s.intervention)) + fact('IPM', phoneContact(s.ipmName, s.ipmCompany, s.ipmPhone), true) +
+      fact('On-site lead', phoneContact(s.siteLeadName, s.siteLeadCompany, s.siteLeadPhone), true) +
+      fact('Local customer contact', phoneContact(s.clientContact, '', s.clientPhone), true) + fact('Sidel personnel', s.sidelTeam) +
+      fact('Personal protective equipment', ppe || (sidel.submitted ? 'Check the requirements with the plant contact' : '')) +
+      fact('Safety orientation', s.trainingDate ? dateLabel(s.trainingDate) + (s.trainingTime ? ', ' + s.trainingTime + ' h' : '') : s.trainingTime) +
+      fact('Site access and notes', s.siteNotes) + fact('Confirmation', confirmedStamp(sidel)), 'The Sidel form is still incomplete.') +
+    dataCard('stack', 'Arol Details',
+      fact('Line number', a.lineNumber) + fact('Capper serial number', a.machineSerial) + fact('Lead FSE', a.leadFse) +
+      fact('Arol personnel', a.assignedTeam) + fact('Planned work', a.workScope) + fact('Symptoms and history', a.symptoms) +
+      fact('Spare parts and tools', a.partsAndTools) + fact('Technical notes', a.arolNotes) + fact('Confirmation', confirmedStamp(arol)), 'The Arol form is still incomplete.') +
+    '</div></section><section class="wf-block"><div class="wf-block-title"><div><h2>Field Technician</h2></div></div><div class="wf-data-grid"><article class="wf-card wf-data"><header><span class="wf-icon-block">' +
+    icon('check') + '</span><h3>Pre-Visit Checklist</h3></header><ul class="wf-checklist">' + checklist.map((field) => '<li><span class="wf-check-item' +
+      (t[field.key] ? ' is-complete' : '') + '" aria-label="' + (t[field.key] ? 'Complete' : 'Pending') + '">' + (t[field.key] ? icon('check', 13) : '') + '</span>' + field.label + '</li>').join('') +
+    '</ul></article>' + dataCard('clipboard', 'Visit Report', fact('Outcome', optionLabel(t.outcome)) + fact('Work performed and findings', t.summary) + fact('Follow-up', t.followUp) +
+      fact('Status', confirmedStamp(tech, true)), 'The technician has not submitted a visit report yet.') + '</div></section>';
 }
 
 function renderSection(current, section) {
@@ -2123,20 +2168,20 @@ function renderSection(current, section) {
   const info = general ? { data: visit, updatedAt: visit.updatedAt } : sectionOf(visit, section);
   const values = { ...info.data };
   if (section === 'sidel' && !values.address) values.address = visit.address || '';
-  const title = general ? 'Datos generales' : section === 'technician' ? 'Reporte técnico' : 'Formulario de ' + ROLE_NAMES[section];
+  const title = general ? 'General Details' : section === 'technician' ? 'Technician Report' : ROLE_NAMES[section] + ' Form';
   const closed = statusOf(visit) === 'closed';
-  const message = closed ? 'Este servicio está cerrado. Puedes consultar los datos registrados.' : general ? 'Actualiza el motivo, la planta y la agenda para todos los participantes.' : section === 'technician' ? 'Guarda tu lista antes de salir y registra el resultado al terminar.' : 'Completa los campos requeridos antes de confirmar el servicio.';
+  const message = closed ? 'This service is closed. You can view the recorded details.' : general ? 'Update the reason for the visit, the plant, or the schedule.' : section === 'technician' ? 'Save your checklist before heading to the plant and record the outcome after the visit.' : 'Complete the required fields before confirming the service.';
   const cannotClose = section === 'technician' && statusOf(visit) === 'pending';
   const reconsider = general && !closed && ['sidel', 'arol'].some((role) => sectionOf(visit, role).submitted);
   return '<section class="wf-block wf-section-form"><div class="wf-block-title"><div><h2>' + title + '</h2><p>' + message + '</p></div></div>' +
     (info.submitted ? '<div class="wf-notice is-positive">' + icon('check') + '<span>' + escapeHtml(confirmedStamp(info, section === 'technician')) + '.</span></div>' : '') +
-    (reconsider ? '<div class="wf-notice">' + icon('warning') + '<span>Si cambias los datos generales, Sidel y Arol deberán confirmar nuevamente. Sus respuestas se conservarán.</span></div>' : '') +
+    (reconsider ? '<div class="wf-notice">' + icon('warning') + '<span>Changing the general details requires Sidel and Arol to confirm again. Their previous answers are kept.</span></div>' : '') +
     '<form class="wf-form" data-form="section" data-section="' + section + '" novalidate>' + groupFields(fields, closed ? info.data : values, closed) +
-    (cannotClose ? '<div class="wf-notice">' + icon('warning') + '<span>Sidel y Arol deben confirmar sus formularios antes del cierre. Puedes guardar el reporte como borrador.</span></div>' : '') +
+    (cannotClose ? '<div class="wf-notice">' + icon('warning') + '<span>Sidel and Arol must confirm before you can close the service. You can save the report as a draft.</span></div>' : '') +
     (closed ? '' : '<p class="wf-form-error" role="alert" hidden></p><div class="wf-actions">' +
-    (general ? '' : '<button type="submit" class="wf-btn wf-btn-outline" value="draft" ' + (info.submitted ? 'hidden' : '') + '>Guardar borrador</button>') +
+    (general ? '' : '<button type="submit" class="wf-btn wf-btn-outline" value="draft" ' + (info.submitted ? 'hidden' : '') + '>Save draft</button>') +
     '<button type="submit" class="wf-btn wf-btn-primary" value="confirm"' + (cannotClose ? ' disabled' : '') + '>' +
-    (general ? 'Guardar cambios' : section === 'technician' ? (info.submitted ? 'Actualizar reporte' : 'Cerrar servicio') : (info.submitted ? 'Actualizar confirmación' : 'Confirmar ' + ROLE_NAMES[section])) +
+    (general ? 'Save changes' : section === 'technician' ? (info.submitted ? 'Update report' : 'Close service') : (info.submitted ? 'Update confirmation' : 'Confirm ' + ROLE_NAMES[section] + ' Form')) +
     '</button></div>') + '</form></section>';
 }
 
@@ -2150,6 +2195,7 @@ function groupFields(fields, data, disabled = false) {
 }
 
 function renderField(field, value) {
+  if (field.type === 'time') return renderTimeField(field, value);
   const escaped = escapeHtml(value);
   const fieldId = 'field-' + field.key;
   const hint = field.placeholder ? ' placeholder="' + escapeHtml(field.placeholder) + '"' : '';
@@ -2162,13 +2208,28 @@ function renderField(field, value) {
   if (field.type === 'textarea') {
     input = '<textarea rows="3" maxlength="4000"' + attr + hint + '>' + escaped + '</textarea>';
   } else if (field.type === 'select') {
-    input = '<select' + attr + '><option value="">Selecciona una opción</option>' + field.options.map((option) =>
-      '<option' + (option === value ? ' selected' : '') + '>' + escapeHtml(option) + '</option>').join('') + '</select>';
+    input = '<select' + attr + '><option value="">Select an option</option>' + field.options.map((option) =>
+      '<option value="' + escapeHtml(option) + '"' + (option === value ? ' selected' : '') + '>' + escapeHtml(optionLabel(option)) + '</option>').join('') + '</select>';
   } else {
     input = '<input type="' + (field.type || 'text') + '"' + attr + ' value="' + escaped + '"' + hint + ' maxlength="300">';
   }
   return '<label class="wf-field' + (field.type === 'textarea' ? ' wf-field-wide' : '') + '" for="' + fieldId + '"><span>' + field.label +
     (field.required ? ' <span class="wf-required" aria-hidden="true">*</span>' : '') + '</span>' + input + '</label>';
+}
+
+function renderTimeField(field, value) {
+  const fieldId = 'field-' + field.key;
+  const [hour, minute] = String(value ?? '').split(':');
+  const required = field.required ? ' aria-required="true"' : '';
+  const parts = [['hour', 'Hour', hour, 'HH'], ['minute', 'Minute', minute, 'MM']];
+  return '<div class="wf-field" role="group" aria-labelledby="' + fieldId + '-label" aria-describedby="' + fieldId + '-hint">' +
+    '<span id="' + fieldId + '-label">' + field.label +
+    (field.required ? ' <span class="wf-required" aria-hidden="true">*</span>' : '') + '</span>' +
+    '<div class="wf-time-parts">' + parts.map(([part, label, digits, placeholder]) =>
+      '<label class="wf-time-part"><span>' + label + '</span><input type="text" inputmode="numeric" pattern="[0-9]{1,2}"' +
+      ' maxlength="2" autocomplete="off" name="' + field.key + '-' + part + '" value="' + escapeHtml(digits) +
+      '" placeholder="' + placeholder + '"' + required + '></label>').join('') + '</div>' +
+    '<p class="wf-time-hint" id="' + fieldId + '-hint">Use 24-hour time, such as 07:30 or 14:05.</p></div>';
 }
 
 function validationError(form, message) {
@@ -2178,27 +2239,46 @@ function validationError(form, message) {
   error.textContent = message || '';
 }
 
+function invalidField(element, message) {
+  element.setAttribute('aria-invalid', 'true');
+  element.focus();
+  throw new Error(message);
+}
+
+function readTimeField(form, field, required) {
+  const hour = form.elements.namedItem(field.key + '-hour');
+  const minute = form.elements.namedItem(field.key + '-minute');
+  const hours = hour.value.trim();
+  const minutes = minute.value.trim();
+  if (!hours && !minutes && !required) return '';
+  if (!/^[0-9]{1,2}$/.test(hours) || Number(hours) > 23) {
+    invalidField(hour, 'Enter an hour from 00–23 for “' + field.label + '”.');
+  }
+  if (!/^[0-9]{1,2}$/.test(minutes) || Number(minutes) > 59) {
+    invalidField(minute, 'Enter a minute from 00–59 for “' + field.label + '”.');
+  }
+  return hours.padStart(2, '0') + ':' + minutes.padStart(2, '0');
+}
+
 function formValues(form, fields, requiresComplete) {
   const data = {};
+  for (const element of form.querySelectorAll('[aria-invalid="true"]')) element.removeAttribute('aria-invalid');
   for (const field of fields) {
+    const required = requiresComplete && field.required;
+    if (field.type === 'time') {
+      data[field.key] = readTimeField(form, field, required);
+      continue;
+    }
     const element = form.elements.namedItem(field.key);
-    element.removeAttribute('aria-invalid');
     data[field.key] = field.type === 'checkbox' ? element.checked : element.value.trim();
-  }
-  for (const field of fields) {
-    const element = form.elements.namedItem(field.key);
-    const invalid = (requiresComplete && field.required && !data[field.key]) || element.validity.typeMismatch;
+    const invalid = (required && !data[field.key]) || element.validity.typeMismatch;
     if (invalid) {
-      element.setAttribute('aria-invalid', 'true');
-      element.focus();
-      const message = data[field.key] ? 'Revisa el formato del campo «' + field.label + '».' : 'Completa el campo «' + field.label + '».';
-      throw new Error(message);
+      const message = data[field.key] ? 'Check the format for “' + field.label + '”.' : 'Complete the “' + field.label + '” field.';
+      invalidField(element, message);
     }
   }
   if (data.date && data.endDate && data.endDate < data.date) {
-    form.elements.namedItem('endDate').setAttribute('aria-invalid', 'true');
-    form.elements.namedItem('endDate').focus();
-    throw new Error('La fecha de fin debe ser igual o posterior a la fecha de inicio.');
+    invalidField(form.elements.namedItem('endDate'), 'The end date must be on or after the start date.');
   }
   return data;
 }
@@ -2218,9 +2298,9 @@ function setFormBusy(form, busy) {
 
 async function saveCreate(data) {
   const { visit } = await pilot.request('/visits', { method: 'POST', body: data });
-  if (!visit?.id) throw new Error('El servicio no se creó.');
+  if (!visit?.id) throw new Error('The service could not be created.');
   state.visits.set(visit.id, visit);
-  showToast('Servicio creado. Abre los formularios de Sidel y Arol para continuar.');
+  showToast('Service created. Open the Sidel and Arol forms to continue.');
   if (parseRoute().page === 'new') navigate(visitHref(visit.id));
   renderDashboard();
   updateStorageStatus();
@@ -2249,11 +2329,11 @@ async function saveSection(current, section, data, confirm) {
     method: 'PATCH',
     body: { section, data, submit: confirm, expectedUpdatedAt: expectedUpdatedAt || null },
   })).visit;
-  if (!updated) throw new Error('No se guardaron los cambios.');
+  if (!updated) throw new Error('Your changes could not be saved.');
   if (!visit.sample) state.visits.set(updated.id, updated);
-  const message = section === 'general' ? 'Datos generales actualizados.' : section === 'technician' && confirm ? 'Servicio cerrado.' :
-    confirm ? 'Confirmación registrada.' : 'Borrador guardado.';
-  showToast(visit.sample ? message + ' Visita de ejemplo.' : message);
+  const message = section === 'general' ? 'General details updated.' : section === 'technician' && confirm ? 'Service closed.' :
+    confirm ? 'Confirmation saved.' : 'Draft saved.';
+  showToast(visit.sample ? message + ' Sample visit.' : message);
   if (state.current === current) {
     if (confirm && section !== 'general') navigate(visitHref(updated.id, 'summary'));
     else {
@@ -2277,19 +2357,19 @@ function openDialog(title, inner) {
     activeDialog.addEventListener('close', () => { state.backupText = null; });
     document.body.append(activeDialog);
   }
-  activeDialog.innerHTML = '<div class="wf-dialog-content"><div class="wf-dialog-heading"><h2 id="dialog-heading">' + title + '</h2><button type="button" class="wf-dialog-close" data-action="close-dialog" aria-label="Cerrar">×</button></div>' + inner + '</div>';
+  activeDialog.innerHTML = '<div class="wf-dialog-content"><div class="wf-dialog-heading"><h2 id="dialog-heading">' + title + '</h2><button type="button" class="wf-dialog-close" data-action="close-dialog" aria-label="Close">×</button></div>' + inner + '</div>';
   if (!activeDialog.open) activeDialog.showModal();
 }
 
 function showBackup() {
   state.backupText = null;
-  openDialog('Respaldo de servicios',
-    '<p>Exporta tus servicios antes de cambiar de navegador o mover este archivo HTML.</p>' +
-    '<section class="wf-backup-box"><h3>Exportar datos</h3><p>El respaldo incluye los servicios creados en este navegador y sus formularios.</p>' +
-    '<button type="button" class="wf-btn wf-btn-outline" data-action="export-backup">' + icon('download', 17) + ' Descargar JSON</button></section>' +
-    '<section class="wf-backup-box"><h3>Importar datos</h3><p>El respaldo agrega servicios nuevos y actualiza los que tengan una versión más reciente.</p>' +
-    '<label class="wf-field wf-file"><span>Selecciona un respaldo JSON</span><input type="file" accept=".json,application/json" id="backup-file"></label>' +
-    '<button class="wf-btn wf-btn-primary" type="button" data-action="import-backup" hidden>Confirmar importación</button></section>' +
+  openDialog('Service Backups',
+    '<p>Export a backup before changing browsers or moving this HTML file.</p>' +
+    '<section class="wf-backup-box"><h3>Export data</h3><p>The backup includes services created in this browser and their forms.</p>' +
+    '<button type="button" class="wf-btn wf-btn-outline" data-action="export-backup">' + icon('download', 17) + ' Download JSON</button></section>' +
+    '<section class="wf-backup-box"><h3>Import data</h3><p>Importing a backup adds new services and updates existing services with any newer versions.</p>' +
+    '<label class="wf-field wf-file"><span>Select a JSON backup</span><input type="file" accept=".json,application/json" id="backup-file"></label>' +
+    '<button class="wf-btn wf-btn-primary" type="button" data-action="import-backup" hidden>Confirm import</button></section>' +
     '<p class="wf-backup-feedback" role="status" hidden></p>');
 }
 
@@ -2303,11 +2383,11 @@ function backupFeedback(message, error = false) {
 
 function backupCounts(report) {
   const groups = [
-    [report.added, 'nuevos'], [report.updated, 'actualizados'], [report.unchanged, 'sin cambios'],
-    [report.skipped, 'omitidos'], [report.invalid, 'inválidos'],
+    [report.added, 'added'], [report.updated, 'updated'], [report.unchanged, 'unchanged'],
+    [report.skipped, 'skipped'], [report.invalid, 'invalid'],
   ];
   return groups.filter(([count]) => Number.isFinite(count) && count > 0)
-    .map(([count, label]) => count + ' ' + label).join(' · ') || 'Sin registros para importar';
+    .map(([count, label]) => count + ' ' + label).join(' · ') || 'No records to import';
 }
 
 function exportBackup() {
@@ -2316,12 +2396,12 @@ function exportBackup() {
     const url = URL.createObjectURL(new Blob([backup], { type: 'application/json' }));
     const download = document.createElement('a');
     download.href = url;
-    download.download = 'field-service-respaldo-' + new Date().toISOString().slice(0, 10) + '.json';
+    download.download = 'field-service-backup-' + new Date().toISOString().slice(0, 10) + '.json';
     document.body.append(download);
     download.click();
     download.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
-    backupFeedback('Se inició la descarga del respaldo.');
+    backupFeedback('Backup download started.');
   } catch (error) {
     backupFeedback(error.message, true);
   }
@@ -2340,7 +2420,7 @@ async function previewBackup(input) {
     const report = pilot.previewImport(contents);
     state.backupText = contents;
     confirm.hidden = !report.added && !report.updated;
-    backupFeedback('Vista previa · ' + backupCounts(report) + '.');
+    backupFeedback('Preview · ' + backupCounts(report) + '.');
   } catch (error) {
     if (activeDialog.open && activeDialog.contains(input) && input.files?.[0] === file) backupFeedback(error.message, true);
   }
@@ -2353,7 +2433,7 @@ async function importBackup() {
     state.backupText = null;
     activeDialog.querySelector('[data-action="import-backup"]').hidden = true;
     activeDialog.querySelector('#backup-file').value = '';
-    backupFeedback('Importación completada · ' + backupCounts(result) + '.');
+    backupFeedback('Import complete · ' + backupCounts(result) + '.');
     await loadDashboard();
     const route = parseRoute();
     if (route.page === 'visit' && (!route.section || route.section === 'summary')) await showRoute();
@@ -2418,7 +2498,7 @@ document.addEventListener('submit', async (event) => {
   const fields = general ? GENERAL_FIELDS : SECTION_FIELDS[section];
   validationError(form);
   if (section === 'technician' && confirm && statusOf(current.visit) === 'pending') {
-    validationError(form, 'Sidel y Arol deben confirmar sus formularios antes del cierre.');
+    validationError(form, 'Sidel and Arol must confirm before you can close the service.');
     return;
   }
   try {

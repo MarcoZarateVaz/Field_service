@@ -44,35 +44,35 @@
 
   function normalize(input, fields, required) {
     if (!knownKeys(input, fields.map(field => field.key))) {
-      fail(400, 'El formulario contiene campos desconocidos.');
+      fail(400, 'The form contains unrecognized fields.');
     }
     const result = {};
     for (const field of fields) {
       const value = input[field.key];
       if (field.type === 'checkbox') {
-        if (value !== undefined && typeof value !== 'boolean') fail(400, 'Verifica «' + field.label + '».');
-        if (required && field.required && !value) fail(400, 'Confirma «' + field.label + '».');
+        if (value !== undefined && typeof value !== 'boolean') fail(400, 'Check “' + field.label + '”.');
+        if (required && field.required && !value) fail(400, 'Confirm “' + field.label + '”.');
         if (value !== undefined) result[field.key] = value;
         continue;
       }
-      if (value !== undefined && typeof value !== 'string') fail(400, 'Verifica «' + field.label + '».');
+      if (value !== undefined && typeof value !== 'string') fail(400, 'Check “' + field.label + '”.');
       const text = value?.trim() || '';
       if (!text) {
-        if (required && field.required) fail(400, 'Completa «' + field.label + '».');
+        if (required && field.required) fail(400, 'Complete “' + field.label + '”.');
         continue;
       }
       const max = field.type === 'textarea' ? 4000 : 400;
-      if (text.length > max) fail(400, '«' + field.label + '» supera ' + max + ' caracteres.');
+      if (text.length > max) fail(400, '“' + field.label + '” exceeds ' + max + ' characters.');
       if ((field.type === 'date' && !validDate(text)) ||
           (field.type === 'time' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(text)) ||
           (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) ||
           (field.type === 'select' && !field.options.includes(text))) {
-        fail(400, 'Verifica «' + field.label + '».');
+        fail(400, 'Check “' + field.label + '”.');
       }
       result[field.key] = text;
     }
     if (result.date && result.endDate && result.endDate < result.date) {
-      fail(400, 'La fecha de fin debe ser igual o posterior al inicio.');
+      fail(400, 'The end date must be on or after the start date.');
     }
     return result;
   }
@@ -95,7 +95,7 @@
         typeof visit.id !== 'string' || !visitId.test(visit.id) ||
         !validTimestamp(visit.createdAt) || !validTimestamp(visit.updatedAt) ||
         visit.updatedAt < visit.createdAt || !knownKeys(visit.sections, roles)) {
-      fail(400, 'La ficha tiene un identificador, fecha o estructura inválidos.');
+      fail(400, 'The visit record has an invalid ID, date, or structure.');
     }
     const general = normalize(getGeneral(visit), schema.GENERAL_FIELDS, true);
     const sections = {};
@@ -105,7 +105,7 @@
           typeof item.submitted !== 'boolean' ||
           (item.updatedAt === null ? item.submitted :
             (!validTimestamp(item.updatedAt) || item.updatedAt < visit.createdAt || item.updatedAt > visit.updatedAt))) {
-        fail(400, 'La sección ' + role + ' contiene datos inválidos.');
+        fail(400, 'The ' + role + ' section contains invalid data.');
       }
       sections[role] = {
         data: normalize(item.data, schema.SECTION_FIELDS[role], item.submitted),
@@ -114,7 +114,7 @@
       };
     }
     if (sections.technician.submitted && !(sections.sidel.submitted && sections.arol.submitted)) {
-      fail(400, 'La visita se cerró antes de confirmar Sidel y Arol.');
+      fail(400, 'The visit was closed before both Sidel and Arol confirmed.');
     }
     return {
       ...general, id: visit.id, createdAt: visit.createdAt, updatedAt: visit.updatedAt,
@@ -123,16 +123,16 @@
   }
 
   function decodeBackup(text) {
-    if (typeof text !== 'string' || text.length > 16_000_000) fail(400, 'La copia supera el tamaño admitido.');
+    if (typeof text !== 'string' || text.length > 16_000_000) fail(400, 'The backup exceeds the maximum file size.');
     let data;
     try {
       data = JSON.parse(text);
     } catch {
-      fail(400, 'El archivo no contiene JSON válido.');
+      fail(400, 'The file does not contain valid JSON.');
     }
     if (!knownKeys(data, ['format', 'version', 'exportedAt', 'visits']) ||
         data.format !== kind || data.version !== 1 || !Array.isArray(data.visits)) {
-      fail(400, 'Selecciona una copia de Field Service guardada en JSON.');
+      fail(400, 'Select a Field Service backup saved as a JSON file.');
     }
     return data.visits;
   }
@@ -169,7 +169,7 @@
   }
 
   function ensureConfig() {
-    if (!schema) fail(500, 'El formulario del piloto no está disponible.');
+    if (!schema) fail(500, 'The pilot form is unavailable.');
   }
 
   function configure(formSchema) {
@@ -196,17 +196,17 @@
   function updateVisit(visit, { section, data, submit = false, expectedUpdatedAt } = {}) {
     const general = section === 'general';
     if ((!general && !roles.includes(section)) || typeof submit !== 'boolean') {
-      fail(400, 'Selecciona una sección válida del servicio.');
+      fail(400, 'Select a valid section of the visit.');
     }
-    if (visit.status === 'closed') fail(409, 'El servicio ya está cerrado.');
+    if (visit.status === 'closed') fail(409, 'This visit is already closed.');
     const currentAt = general ? visit.updatedAt : visit.sections[section].updatedAt;
     if (expectedUpdatedAt !== undefined && expectedUpdatedAt !== currentAt) {
-      fail(409, 'La sección cambió. Reabre el formulario antes de guardar.');
+      fail(409, 'The section changed. Reopen the form before saving.');
     }
     const normalized = normalize(data, general ? schema.GENERAL_FIELDS : schema.SECTION_FIELDS[section], general || submit);
     if (general && JSON.stringify(normalized) === JSON.stringify(getGeneral(visit))) return visit;
     if (section === 'technician' && submit && visit.status !== 'ready') {
-      fail(409, 'Sidel y Arol deben confirmar sus formularios antes del cierre.');
+      fail(409, 'Sidel and Arol must confirm their forms before you can close the visit.');
     }
     const updatedAt = new Date(Math.max(Date.now(), +new Date(visit.updatedAt) + 1)).toISOString();
     const sections = general
@@ -237,10 +237,10 @@
     }
     const match = /^\/visits\/(SV-[A-F0-9]{16})$/.exec(endpoint);
     const visit = match && visits.get(match[1]);
-    if (!visit) fail(404, 'No encontramos esta visita en el piloto.');
+    if (!visit) fail(404, 'This visit could not be found in the pilot.');
     if (method === 'GET') return { role: 'coordinator', visit: structuredClone(visit) };
     if (method === 'PATCH' && isObject(body)) return saveVisit(updateVisit(visit, body));
-    fail(405, 'Esta operación no se puede realizar en el piloto.');
+    fail(405, 'This action is unavailable in the pilot.');
   }
 
   function exportBackup() {
@@ -263,7 +263,7 @@
       let visit;
       try {
         visit = validateVisit(raw);
-        if (counts.get(visit.id) > 1) fail(400, 'El identificador aparece más de una vez.');
+        if (counts.get(visit.id) > 1) fail(400, 'The visit ID appears more than once.');
       } catch {
         report.invalid++;
         continue;

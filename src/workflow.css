@@ -393,3 +393,31 @@
   .wf-page-title h1 { font-size: 1.8rem; }
   .wf-page-title p, .wf-block-title p, .wf-facts dd { font-size: .9rem; }
 }
+
+.wf-time-parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  width: min(100%, 16rem);
+}
+
+.wf-time-part {
+  display: grid;
+  min-width: 0;
+  gap: .25rem;
+}
+
+.wf-time-part > span,
+.wf-field > .wf-time-hint {
+  color: #4e5d72;
+  font-size: .8125rem;
+  font-weight: 500;
+}
+
+.wf-time-part input {
+  font-variant-numeric: tabular-nums;
+}
+
+.wf-time-hint {
+  margin: 0;
+}

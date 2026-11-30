@@ -44,7 +44,7 @@ def build_script():
         flags=re.MULTILINE,
     )
     if imports_removed != 1:
-        raise ValueError("Se esperaba una importación del esquema en app.js.")
+        raise ValueError("Expected one form schema import in app.js.")
     js = "\n".join((
         read_source("demo.js"),
         read_source("local-store.js"),
@@ -55,7 +55,7 @@ def build_script():
         "})();",
     ))
     if re.search(r"</script", js, re.IGNORECASE):
-        raise ValueError("Un archivo JavaScript incluye un cierre literal de script.")
+        raise ValueError("JavaScript source contains a literal script end tag.")
     return f"  <script>\n{js}\n  </script>"
 
 
@@ -66,11 +66,11 @@ def main():
         ("  <!-- PILOT_SCRIPT -->", build_script()),
     ):
         if html.count(marker) != 1:
-            raise ValueError(f"Marcador de plantilla inválido: {marker}")
+            raise ValueError(f"Invalid template marker: {marker}")
         html = html.replace(marker, replacement, 1)
     destination = ROOT / "index.html"
     destination.write_bytes(html.encode("utf-8"))
-    print(f"Generado {destination.name} ({destination.stat().st_size:,} bytes).")
+    print(f"Generated {destination.name} ({destination.stat().st_size:,} bytes).")
 
 
 if __name__ == "__main__":

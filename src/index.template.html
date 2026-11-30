@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f1a31">
-  <meta name="description" content="Piloto local para preparar y confirmar los servicios de Sidel y Arol.">
-  <title>Field Service · Piloto local</title>
+  <meta name="description" content="A local pilot for planning and confirming Sidel and Arol service visits.">
+  <title>Field Service · Local Pilot</title>
   <!-- PILOT_STYLES -->
 </head>
 <body>
@@ -23,100 +23,100 @@
     <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
 
-  <a class="skip-link" href="#main-content">Saltar al contenido</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="app-shell">
-    <aside class="sidebar" aria-label="Barra lateral">
-      <button class="brand" type="button" data-action="home" aria-label="Field Service, inicio" title="Field Service">
+    <aside class="sidebar" aria-label="Sidebar">
+      <button class="brand" type="button" data-action="home" aria-label="Field Service home" title="Field Service">
         <span class="brand-symbol"><svg class="icon" aria-hidden="true"><use href="#icon-brand"/></svg></span>
         <span class="brand-text"><span>Field Service</span><small>Sidel × Arol</small></span>
       </button>
 
-      <nav class="sidebar-nav" aria-label="Navegación principal">
-        <p class="sidebar-label">Operación</p>
-        <button class="nav-item" type="button" data-action="home" aria-current="page" title="Resumen">
-          <svg class="icon" aria-hidden="true"><use href="#icon-overview"/></svg><span>Resumen</span>
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <p class="sidebar-label">Operations</p>
+        <button class="nav-item" type="button" data-action="home" aria-current="page" title="Overview">
+          <svg class="icon" aria-hidden="true"><use href="#icon-overview"/></svg><span>Overview</span>
         </button>
-        <button class="nav-item" type="button" data-action="services" title="Servicios">
-          <svg class="icon" aria-hidden="true"><use href="#icon-services"/></svg><span>Servicios</span>
+        <button class="nav-item" type="button" data-action="services" title="Services">
+          <svg class="icon" aria-hidden="true"><use href="#icon-services"/></svg><span>Services</span>
         </button>
-        <button class="nav-item" type="button" data-action="guide" title="Guía de preparación">
-          <svg class="icon" aria-hidden="true"><use href="#icon-guide"/></svg><span>Guía de preparación</span>
+        <button class="nav-item" type="button" data-action="guide" title="Preparation Guide">
+          <svg class="icon" aria-hidden="true"><use href="#icon-guide"/></svg><span>Preparation Guide</span>
         </button>
       </nav>
 
       <div class="sidebar-footer pilot-sidebar">
-        <div class="pilot-sidebar-heading">Piloto local</div>
-        <p>Usa los formularios y guarda tus visitas en este navegador.</p>
+        <div class="pilot-sidebar-heading">Local pilot</div>
+        <p>Complete forms and save service visits in this browser.</p>
       </div>
     </aside>
 
     <div class="app-body">
       <header class="topbar">
-        <nav class="topbar-path" aria-label="Ubicación actual">
+        <nav class="topbar-path" aria-label="Current location">
           <span class="mobile-brand" aria-hidden="true"><svg class="icon"><use href="#icon-brand"/></svg></span>
-          <span class="topbar-parent">Operación</span><span class="topbar-divider" aria-hidden="true">/</span><span id="current-view" class="topbar-current">Panel de servicios</span>
+          <span class="topbar-parent">Operations</span><span class="topbar-divider" aria-hidden="true">/</span><span id="current-view" class="topbar-current">Service Dashboard</span>
         </nav>
         <div class="topbar-tools">
-          <span id="pilot-storage-status" class="connection-status" role="status">En este dispositivo</span>
+          <span id="pilot-storage-status" class="connection-status" role="status">On this device</span>
           <span class="topbar-rule" aria-hidden="true"></span>
-          <button class="coord-access" type="button" data-action="backup"><svg class="icon" aria-hidden="true"><use href="#icon-backup"/></svg><span>Copias</span></button>
+          <button class="coord-access" type="button" data-action="backup"><svg class="icon" aria-hidden="true"><use href="#icon-backup"/></svg><span>Backups</span></button>
         </div>
       </header>
 
       <main id="main-content" class="main-content" tabindex="-1">
-        <aside class="pilot-notice" aria-label="Alcance del piloto">
-          <strong>Piloto local</strong>
-          <span>Prueba los tres roles en el mismo navegador y usa <b>Copias</b> para guardar o trasladar tus visitas.</span>
+        <aside class="pilot-notice" aria-label="About this pilot">
+          <strong>Local pilot</strong>
+          <span>Try all three roles in the same browser. Open <b>Backups</b> to save or transfer your service visits.</span>
         </aside>
-        <p id="pilot-storage-notice" class="pilot-storage-notice" role="alert" hidden>Este navegador no permite guardar datos para este archivo. Exporta una copia antes de cerrar.</p>
+        <p id="pilot-storage-notice" class="pilot-storage-notice" role="alert" hidden>This browser could not save your data. Export a backup before closing this page.</p>
         <div id="dashboard">
           <section class="hero" aria-labelledby="dashboard-title">
             <div class="hero-content">
-              <p class="hero-kicker"><span aria-hidden="true"></span>Coordinación de campo</p>
-              <h1 id="dashboard-title">Control de servicios</h1>
-              <p class="hero-description">Prepara la visita con los formularios de Sidel y Arol y consulta la ficha técnica antes de salir a planta.</p>
-              <button class="button-primary hero-action" type="button" data-action="new"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>Nuevo servicio</button>
+              <p class="hero-kicker"><span aria-hidden="true"></span>Field Service Coordination</p>
+              <h1 id="dashboard-title">Service Dashboard</h1>
+              <p class="hero-description">Prepare each visit with input from Sidel and Arol, then review the service brief before heading to the plant.</p>
+              <button class="button-primary hero-action" type="button" data-action="new"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>New Service</button>
             </div>
           </section>
 
-          <section class="metrics" aria-label="Estado de los servicios">
-            <button class="metric-card" type="button" data-filter="all" aria-label="Filtrar todos los servicios">
+          <section class="metrics" aria-label="Service status overview">
+            <button class="metric-card" type="button" data-filter="all" aria-label="Show all services">
               <span class="metric-icon metric-all"><svg class="icon" aria-hidden="true"><use href="#icon-services"/></svg></span>
-              <span class="metric-copy"><strong data-count="all">0</strong><span>Servicios totales</span></span>
+              <span class="metric-copy"><strong data-count="all">0</strong><span>Total Services</span></span>
             </button>
-            <button class="metric-card" type="button" data-filter="pending" aria-label="Filtrar servicios pendientes de validación">
+            <button class="metric-card" type="button" data-filter="pending" aria-label="Show services pending confirmation">
               <span class="metric-icon metric-pending"><svg class="icon" aria-hidden="true"><use href="#icon-pending"/></svg></span>
-              <span class="metric-copy"><strong data-count="pending">0</strong><span>Por validar</span></span>
+              <span class="metric-copy"><strong data-count="pending">0</strong><span>Pending Confirmation</span></span>
             </button>
-            <button class="metric-card" type="button" data-filter="ready" aria-label="Filtrar servicios listos para visita">
+            <button class="metric-card" type="button" data-filter="ready" aria-label="Show services ready for a visit">
               <span class="metric-icon metric-ready"><svg class="icon" aria-hidden="true"><use href="#icon-ready"/></svg></span>
-              <span class="metric-copy"><strong data-count="ready">0</strong><span>Listos para visita</span></span>
+              <span class="metric-copy"><strong data-count="ready">0</strong><span>Ready for Visit</span></span>
             </button>
-            <button class="metric-card" type="button" data-filter="closed" aria-label="Filtrar servicios cerrados">
+            <button class="metric-card" type="button" data-filter="closed" aria-label="Show closed services">
               <span class="metric-icon metric-closed"><svg class="icon" aria-hidden="true"><use href="#icon-closed"/></svg></span>
-              <span class="metric-copy"><strong data-count="closed">0</strong><span>Cerrados</span></span>
+              <span class="metric-copy"><strong data-count="closed">0</strong><span>Closed</span></span>
             </button>
           </section>
 
           <section class="services-panel" id="services" aria-labelledby="services-title">
             <div class="services-header">
               <div class="services-heading">
-                <div class="services-title-row"><h2 id="services-title">Servicios</h2><span class="demo-label" id="demo-label" hidden>Datos de ejemplo</span></div>
-                <p>Consulta el estado de preparación de cada visita.</p>
+                <div class="services-title-row"><h2 id="services-title">Services</h2><span class="demo-label" id="demo-label" hidden>Sample Data</span></div>
+                <p>Track which visits are ready and which still need confirmation.</p>
               </div>
-              <div class="services-tools" role="group" aria-label="Filtrar servicios">
+              <div class="services-tools" role="group" aria-label="Filter services">
                 <label class="search-field" for="service-search">
                   <svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>
-                  <span class="sr-only">Buscar servicio</span>
-                  <input type="search" id="service-search" placeholder="Buscar servicio…" autocomplete="off">
+                  <span class="sr-only">Search services</span>
+                  <input type="search" id="service-search" placeholder="Search services…" autocomplete="off">
                 </label>
                 <label class="status-field" for="status-filter">
-                  <span class="sr-only">Filtrar por estado</span>
+                  <span class="sr-only">Filter by status</span>
                   <select id="status-filter">
-                    <option value="all">Todos los estados</option>
-                    <option value="pending">Por validar</option>
-                    <option value="ready">Listos para visita</option>
-                    <option value="closed">Cerrados</option>
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending Confirmation</option>
+                    <option value="ready">Ready for Visit</option>
+                    <option value="closed">Closed</option>
                   </select>
                   <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
                 </label>
@@ -124,8 +124,8 @@
             </div>
             <div class="services-scroll">
               <table class="services-table">
-                <thead><tr><th scope="col">Servicio</th><th scope="col">Planta / cliente</th><th scope="col">Fecha de visita</th><th scope="col">Validaciones</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Abrir ficha</span></th></tr></thead>
-                <tbody id="service-list"><tr class="empty-row"><td colspan="6">Cargando servicios…</td></tr></tbody>
+                <thead><tr><th scope="col">Service</th><th scope="col">Plant / Customer</th><th scope="col">Visit Date</th><th scope="col">Confirmations</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Open service brief</span></th></tr></thead>
+                <tbody id="service-list"><tr class="empty-row"><td colspan="6">Loading services…</td></tr></tbody>
               </table>
             </div>
           </section>
@@ -137,7 +137,7 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-  <noscript>Activa JavaScript para consultar y completar los servicios.</noscript>
+  <noscript>Enable JavaScript to view and complete service records.</noscript>
   <!-- PILOT_SCRIPT -->
 </body>
 </html>

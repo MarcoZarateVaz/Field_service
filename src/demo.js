@@ -18,10 +18,10 @@
       ipmPhone: '+1 202 555 0106', siteLeadName: 'Lucía Mendoza',
       siteLeadCompany: 'Sidel', siteLeadPhone: '+1 202 555 0107',
       clientContact: 'Alejandro Ríos', clientPhone: '+1 202 555 0108',
-      sidelTeam: 'Lucía Mendoza · Líder en sitio\nDaniel Vega · IPM remoto',
+      sidelTeam: 'Lucía Mendoza · On-site lead\nDaniel Vega · Remote IPM',
       ppeGlasses: true, ppeVest: true, ppeShoes: true, ppeHelmet: true,
       trainingDate: date(day), trainingTime: '08:00',
-      siteNotes: 'Presentarse en recepción de mantenimiento con identificación y registro de visita.',
+      siteNotes: 'Bring your ID and visit registration to the maintenance reception desk.',
       confirmedBy: 'Lucía Mendoza', confirmedEmail: 'sidel@example.com',
     };
   }
@@ -29,17 +29,17 @@
   function arol(lineNumber, machineSerial, workScope) {
     return {
       lineNumber, machineSerial, leadFse: 'Adrián Solís',
-      assignedTeam: 'Adrián Solís · FSE líder\nAndrea Ramos · Soporte remoto',
-      workScope, symptoms: 'Se observan cierres irregulares durante el cambio de formato.',
-      partsAndTools: 'Torquímetro calibrado y kit de cambio de formato. Planta tiene muestras de tapas y botellas.',
-      arolNotes: 'Revisar el procedimiento de cambio de formato antes de la visita.',
+      assignedTeam: 'Adrián Solís · Lead FSE\nAndrea Ramos · Remote support',
+      workScope, symptoms: 'Caps are applied inconsistently during format changeovers.',
+      partsAndTools: 'Calibrated torque wrench and format changeover kit. The plant has cap and bottle samples.',
+      arolNotes: 'Review the format changeover procedure before the visit.',
       confirmedBy: 'Andrea Ramos', confirmedEmail: 'arol@example.com',
     };
   }
 
   function visit(record, sidelStatus, arolStatus, report = section()) {
     return {
-      ...record, timeZone: 'Hora local de la planta',
+      ...record, timeZone: 'Plant local time',
       createdAt: timestamp, updatedAt: timestamp,
       sections: { sidel: sidelStatus, arol: arolStatus, technician: report },
     };
@@ -47,37 +47,37 @@
 
   window.FIELD_SERVICE_DEMO = [
     visit({
-      id: 'FS-1048', title: 'Diagnóstico de taponadora', client: 'Bebidas del Norte',
-      plant: 'Planta Monterrey', city: 'Monterrey, NL', date: date(3), time: '09:00',
-      address: 'Acceso de mantenimiento, Planta Monterrey',
-      scope: 'Identificar el origen de los cierres irregulares en la línea PET y validar una muestra antes de liberar la línea.',
+      id: 'FS-1048', title: 'Capper troubleshooting', client: 'Bebidas del Norte',
+      plant: 'Monterrey Plant', city: 'Monterrey, NL', date: date(3), time: '09:00',
+      address: 'Maintenance entrance, Monterrey Plant',
+      scope: 'Identify the cause of inconsistent capping on the PET line and check a sample before returning the line to production.',
       technician: 'Alex Morales',
-    }, section(sidel('Acceso de mantenimiento, Planta Monterrey', 'Diagnóstico', 3), true), section()),
+    }, section(sidel('Maintenance entrance, Monterrey Plant', 'Diagnóstico', 3), true), section()),
     visit({
-      id: 'FS-1047', title: 'Mantenimiento preventivo', client: 'Embotelladora Pacífico',
-      plant: 'Planta Guadalajara', city: 'Guadalajara, Jal.', date: date(7), time: '08:30',
-      address: 'Caseta de proveedores, Planta Guadalajara',
-      scope: 'Ejecutar el mantenimiento programado de la taponadora y validar el arranque en producción.',
+      id: 'FS-1047', title: 'Preventive maintenance', client: 'Embotelladora Pacífico',
+      plant: 'Guadalajara Plant', city: 'Guadalajara, Jal.', date: date(7), time: '08:30',
+      address: 'Supplier gate, Guadalajara Plant',
+      scope: 'Perform scheduled capper maintenance and verify production startup.',
       technician: 'Alex Morales',
-    }, section(sidel('Caseta de proveedores, Planta Guadalajara', 'Mantenimiento preventivo', 7), true),
-    section(arol('PET-02', 'AR-EX-20432', 'Inspeccionar cabezales, cambiar consumibles programados y documentar torque.'), true)),
+    }, section(sidel('Supplier gate, Guadalajara Plant', 'Mantenimiento preventivo', 7), true),
+    section(arol('PET-02', 'AR-EX-20432', 'Inspect the capping heads, replace consumables due for service, and record torque readings.'), true)),
     visit({
-      id: 'FS-1046', title: 'Puesta en marcha · Línea PET 3', client: 'Agua Sierra',
-      plant: 'Planta Querétaro', city: 'Querétaro, Qro.', date: date(11), time: '10:00',
-      scope: 'Preparar y ejecutar las pruebas de aceptación de la línea PET 3.',
+      id: 'FS-1046', title: 'Commissioning · PET Line 3', client: 'Agua Sierra',
+      plant: 'Querétaro Plant', city: 'Querétaro, Qro.', date: date(11), time: '10:00',
+      scope: 'Prepare and run acceptance tests for PET Line 3.',
       technician: 'Alex Morales',
-    }, section(), section(arol('PET-03', 'AR-EX-20615', 'Validar formato de tapa y preparar prueba de aceptación.'), true)),
+    }, section(), section(arol('PET-03', 'AR-EX-20615', 'Verify the cap format and prepare the acceptance test.'), true)),
     visit({
-      id: 'FS-1045', title: 'Ajuste de torque de cierre', client: 'Refrescos del Bajío',
-      plant: 'Planta León', city: 'León, Gto.', date: date(-5), time: '09:00',
-      address: 'Entrada de contratistas, Planta León',
-      scope: 'Estabilizar el torque de cierre después de un cambio de presentación.',
+      id: 'FS-1045', title: 'Capping torque adjustment', client: 'Refrescos del Bajío',
+      plant: 'León Plant', city: 'León, Gto.', date: date(-5), time: '09:00',
+      address: 'Contractor entrance, León Plant',
+      scope: 'Stabilize capping torque after a packaging format change.',
       technician: 'Alex Morales',
-    }, section(sidel('Entrada de contratistas, Planta León', 'Mantenimiento correctivo', -5), true),
-    section(arol('PET-01', 'AR-EX-20038', 'Revisar los cabezales y estabilizar el torque de cierre.'), true), section({
+    }, section(sidel('Contractor entrance, León Plant', 'Mantenimiento correctivo', -5), true),
+    section(arol('PET-01', 'AR-EX-20038', 'Check the capping heads and stabilize capping torque.'), true), section({
       checkBriefing: true, checkContacts: true, checkAccess: true, checkPpe: true, checkTools: true,
-      outcome: 'Resuelto', summary: 'Se ajustaron los cabezales y se comprobó el torque en el muestreo acordado.',
-      followUp: 'Operación verificará el torque durante el siguiente cambio de formato.',
+      outcome: 'Resuelto', summary: 'Adjusted the capping heads and verified torque using the agreed sampling plan.',
+      followUp: 'The operations team will check torque during the next format changeover.',
     }, true)),
   ];
 })();

@@ -1,36 +1,35 @@
-# Field Service · Piloto local de Sidel y Arol
+# Field Service · Sidel and Arol Local Pilot
 
-Piloto para preparar visitas técnicas. Sidel confirma la planta, los contactos y el acceso. Arol confirma el equipo, el alcance y los recursos técnicos. El técnico consulta la ficha consolidada, revisa su lista de preparación y registra el cierre después de ambas confirmaciones.
+A local pilot for preparing field service visits. Sidel confirms site details, contacts, access, and safety requirements. Arol confirms the equipment, scope, and tools. The technician reviews the consolidated visit sheet and records the outcome after both confirmations.
 
-## Abrir el piloto
+## Open the pilot
 
-Descomprime el ZIP y abre `index.html` con doble clic en Chrome o Edge. El archivo contiene el diseño, los formularios y los ejemplos, y el flujo funciona sin Internet.
+Open `index.html` in Chrome or Edge. The interface, forms, and examples are included in that file. The forms work offline.
 
-- **Para presentar**. Abre **Guía de preparación → Abrir servicio de ejemplo**.
-- **Para hacer una prueba propia**. Selecciona **Nuevo servicio** y usa las pestañas **Formulario Sidel**, **Formulario Arol** y **Reporte técnico** dentro de la misma ficha.
+- For a walkthrough, select **Preparation Guide** and open a sample service.
+- To run your own pilot, select **New Service** and complete the **Sidel Form**, **Arol Form**, and **Technician Report** tabs for the same visit.
+- Enter the hour and minute in the separate time fields. Use 24-hour time, such as `07` and `30` for 7:30 a.m.
 
-## Subir a GitHub
+## Update GitHub Pages
 
-1. Abre el repositorio del piloto y selecciona **Add file → Upload files**. Si el repositorio todavía está vacío, usa la opción **uploading an existing file**.
-2. Arrastra el contenido de la carpeta descomprimida. Incluye `index.html`, `README.md`, `build.py`, `.gitignore` y la carpeta `src` con todos sus archivos.
-3. Pulsa **Commit changes**. Verifica que `index.html` y `src` aparezcan juntos en la raíz.
+1. Open the repository and select **Add file → Upload files**.
+2. Upload the contents of this package to the repository root, including `index.html`, `README.md`, `build.py`, `.gitignore`, and `src/`.
+3. Commit to the branch configured in **Settings → Pages**. After the Pages deployment succeeds, open the site and refresh it.
 
-Para abrir el piloto desde una copia del repositorio, descarga `index.html` y ábrelo en tu navegador.
+## Keep and move visit records
 
-## Guardar y trasladar visitas
+Visits are saved in the current browser when local storage is available. A GitHub Pages deployment still keeps each browser's visits in its own storage. Use **Backups** to export a JSON backup and import it in another browser or device. Keep backups containing real service records outside the repository.
 
-Las visitas se guardan en el navegador cuando permite almacenamiento para archivos locales. **Copias** exporta un respaldo JSON e importa las visitas en otro navegador o equipo. Si ya creaste visitas en otro archivo HTML del piloto, exporta la copia desde esa versión e impórtala en esta. Conserva los respaldos con datos reales fuera del repositorio.
+Existing pilot backups can be imported into this English version. The interface translates built-in choices, and text previously entered by users stays as entered.
 
-La importación muestra una vista previa. Agrega visitas nuevas y actualiza registros por ficha si el respaldo trae una versión más reciente.
+## Edit and rebuild
 
-## Editar y reconstruir
+Edit the files in `src/` and run `python build.py` with Python 3 to regenerate `index.html`. Commit the source and the regenerated HTML together.
 
-Edita los archivos de `src/` y ejecuta `python build.py` con Python 3 para regenerar `index.html`. Sube el código fuente y el HTML actualizado en el mismo cambio. Para abrir el piloto basta un navegador.
+`src/form-schema.mjs` defines the fields, `src/app.js` controls the interface, and `src/local-store.js` handles visit validation and storage. Visual assets are in `src/assets/`.
 
-`src/form-schema.mjs` define los campos. `src/app.js` controla las pantallas y el flujo. `src/local-store.js` valida las visitas y guarda los datos. Los recursos visuales están en `src/assets/`.
+## IT handoff
 
-## Entrega a TI
+See the IT implementation section of **Preparation Guide**. A shared rollout across devices requires corporate identity, per-role access, shared storage, and an audit history.
 
-Consulta el apartado **Para implementación de TI** dentro de **Guía de preparación**. El piloto permite probar el flujo de los tres roles en un navegador. Para trabajar en una misma visita desde varios equipos, la implementación requiere identidad corporativa, permisos por rol, almacenamiento compartido e historial de cambios.
-
-La tipografía Inter se distribuye bajo la licencia incluida en `src/licenses/`.
+Inter is distributed under the license in `src/licenses/`.
