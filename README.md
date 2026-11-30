@@ -1,25 +1,28 @@
 # Field Service · Sidel and Arol Local Pilot
 
-A local pilot for preparing field service visits. Sidel confirms site details, contacts, access, and safety requirements. Arol confirms the equipment, scope, and tools. The technician reviews the consolidated visit sheet and records the outcome after both confirmations.
+A local pilot for coordinating field service among Sidel, Arol, Arol's field technician, and the end customer. Sidel requests the service, Arol confirms the planned work, and the customer confirms plant access and availability. The field technician reviews the service brief and records the outcome.
 
 ## Open the pilot
 
 Open `index.html` in Chrome or Edge. The interface, forms, and examples are included in that file. The forms work offline.
 
 - For a walkthrough, select **Preparation Guide → Browse sample services**. The 20 fictional visits are also available by adding `#samples` to the GitHub Pages URL.
-- To run your own pilot, create a visit as **Administrator**, open its service brief, and switch profiles using the selector in the top-right corner.
+- To run your own pilot, switch to **Sidel** and start a **New Service**. Use **Profile** in the top-right corner to complete each participant's section.
 - Enter the hour and minute in the separate time fields. Use 24-hour time, such as `07` and `30` for 7:30 a.m.
 
 ## Pilot profiles
 
 | Profile | What it can change |
 | --- | --- |
-| Administrator | Creates visits, edits General Details, and manages backups. |
-| Sidel | Fills in and confirms the Sidel Form. |
+| Sidel | Creates the visit, manages General Details, and confirms the Sidel Form. |
 | Arol | Fills in and confirms the Arol Form. |
-| Technician | Updates the checklist and report. Closes the visit after Sidel and Arol both confirm. |
+| Customer | Confirms the on-site contact, access instructions, and the window when the line is available. |
+| Technician | Updates the checklist and report. Closes the visit after Sidel, Arol, and the customer confirm. |
+| Administrator | Reviews services and manages backups. |
 
-Each profile can review the full service brief. Other profiles’ sections are read-only, and all sections become read-only when the technician closes the visit. The selector simulates these permissions in the current browser and starts as Administrator when the page reloads.
+Each profile can review the full service brief. Other profiles’ sections are read-only, and all sections become read-only when the technician closes the visit. The selector simulates permissions in the current browser and starts as Administrator when the page reloads.
+
+Open visits from an earlier version require the new Customer confirmation. Previously closed visits keep their historical status. Changing the date, scope, or other general details requires all three confirmations again and keeps previously entered form answers.
 
 ## Update GitHub Pages
 

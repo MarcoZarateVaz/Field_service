@@ -125,12 +125,12 @@
   display: grid;
   gap: .75rem;
 }
-.wf-stage-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wf-stage-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .wf-data-grid, .wf-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.wf-stage { padding: 1rem; }
+.wf-stage { display: flex; flex-direction: column; padding: 1rem; }
 .wf-stage-top, .wf-stage-bottom { display: flex; align-items: center; gap: .65rem; }
 .wf-stage-top { align-items: flex-start; margin-bottom: .85rem; }
-.wf-stage-bottom { justify-content: space-between; flex-wrap: wrap; padding-top: .7rem; border-top: 1px solid #edf0f4; }
+.wf-stage-bottom { justify-content: space-between; flex-wrap: wrap; margin-top: auto; padding-top: .7rem; border-top: 1px solid #edf0f4; }
 .wf-stage-avatar, .wf-icon-block {
   flex: 0 0 36px;
   display: inline-grid;
@@ -144,6 +144,7 @@
 }
 .wf-stage-sidel { color: #284a79; background: #eaf1fe; }
 .wf-stage-arol { color: #275a42; background: #e5f5ec; }
+.wf-stage-customer { color: #774716; background: #fff0da; }
 .wf-stage-technician { color: #614b78; background: #f2edf8; }
 .wf-stage h3, .wf-data h3, .wf-scope h3, .wf-guide-card h2 {
   margin: 0;
@@ -361,6 +362,10 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@media (max-width: 1120px) {
+  .wf-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 1020px) {

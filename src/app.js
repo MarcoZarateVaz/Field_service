@@ -1,7 +1,11 @@
 import { FIELD_OPTION_LABELS, GENERAL_FIELDS, SECTION_FIELDS } from './form-schema.mjs';
 
-const ROLE_NAMES = { administrator: 'Administrator', sidel: 'Sidel', arol: 'Arol', technician: 'Technician' };
-const SECTIONS = ['sidel', 'arol', 'technician'];
+const ROLE_NAMES = { administrator: 'Administrator', sidel: 'Sidel', arol: 'Arol', customer: 'Customer', technician: 'Technician' };
+const CONFIRMATIONS = ['sidel', 'arol', 'customer'];
+const SECTIONS = [...CONFIRMATIONS, 'technician'];
+const CLOSE_BLOCKED = 'Sidel, Arol, and the customer must confirm before you can close the service.';
+const HISTORICAL_CONFIRMATION = 'This service closed before customer confirmation was part of the workflow.';
+const roleList = new Intl.ListFormat('en-US', { type: 'conjunction' });
 const STATUS = { pending: 'Pending Confirmation', ready: 'Ready for Visit', closed: 'Closed' };
 const DASHBOARD_LABELS = { home: 'Overview', services: 'Services', samples: 'Sample Services' };
 const pilot = window.FIELD_SERVICE_PILOT;
@@ -45,13 +49,22 @@ function sectionOf(visit, section) {
   return visit.sections?.[section] || { data: {}, submitted: false, updatedAt: null };
 }
 
+function isHistoricalClose(visit) {
+  return sectionOf(visit, 'technician').submitted && !Object.hasOwn(visit.sections || {}, 'customer');
+}
+
 function statusOf(visit) {
-  const confirmed = sectionOf(visit, 'sidel').submitted && sectionOf(visit, 'arol').submitted;
-  return confirmed ? (sectionOf(visit, 'technician').submitted ? 'closed' : 'ready') : 'pending';
+  if (isHistoricalClose(visit)) return 'closed';
+  if (!CONFIRMATIONS.every((section) => sectionOf(visit, section).submitted)) return 'pending';
+  return sectionOf(visit, 'technician').submitted ? 'closed' : 'ready';
 }
 
 function isAdministrator() {
   return pilot.profile === 'administrator';
+}
+
+function canCreateVisit() {
+  return pilot.profile === 'sidel';
 }
 
 function canEditVisit(visit, section) {
@@ -61,9 +74,11 @@ function canEditVisit(visit, section) {
 function updateProfileControls() {
   const select = $('#profile-select');
   if (select) select.value = pilot.profile;
-  const administrator = isAdministrator();
-  document.querySelectorAll('[data-action="new"], [data-action="backup"]').forEach((control) => {
-    control.hidden = !administrator;
+  document.querySelectorAll('[data-action="new"]').forEach((control) => {
+    control.hidden = !canCreateVisit();
+  });
+  document.querySelectorAll('[data-action="backup"]').forEach((control) => {
+    control.hidden = !isAdministrator();
   });
 }
 
@@ -141,9 +156,12 @@ function renderDashboard() {
 function renderRow(visit) {
   const id = escapeHtml(visit.id);
   const title = escapeHtml(visit.title);
-  const dots = ['sidel', 'arol'].map((role) => {
-    const label = ROLE_NAMES[role] + (sectionOf(visit, role).submitted ? ' confirmed' : ' pending');
-    return '<span class="role-dot ' + (sectionOf(visit, role).submitted ? 'is-complete' : 'is-pending') + '" title="' + label + '" role="img" aria-label="' + label + '">' + ROLE_NAMES[role][0] + '</span>';
+  const dots = CONFIRMATIONS.map((role) => {
+    const submitted = sectionOf(visit, role).submitted;
+    const untracked = role === 'customer' && isHistoricalClose(visit);
+    const label = ROLE_NAMES[role] + (untracked ? ' confirmation not tracked for this historical service' : submitted ? ' confirmed' : ' pending');
+    const color = untracked ? 'is-untracked' : submitted ? 'is-complete' : 'is-pending';
+    return '<span class="role-dot ' + color + '" title="' + label + '" role="img" aria-label="' + label + '">' + ROLE_NAMES[role][0] + '</span>';
   }).join('');
   return '<tr><td><span class="row-id">' + id + (visit.sample ? ' · Sample' : '') + '</span><button type="button" class="service-title" data-action="open" data-id="' + id + '">' + title + '</button></td>' +
     '<td><span class="row-primary">' + escapeHtml(visit.plant || visit.client) + '</span><span class="row-secondary">' + escapeHtml(visit.city || visit.client) + '</span></td>' +
@@ -219,8 +237,8 @@ async function showRoute() {
   window.scrollTo({ top: 0 });
   if (route.page === 'new') {
     switchPage('new', 'New Service');
-    if (isAdministrator()) renderCreate();
-    else detailMessage('Switch to Administrator to create a service.');
+    if (canCreateVisit()) renderCreate();
+    else detailMessage('Switch to Sidel to create a service.');
     return;
   }
   if (route.page === 'guide') {
@@ -246,7 +264,7 @@ async function showRoute() {
 
 function renderCreate() {
   $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="services">Back to services</button>' +
-    '<header class="wf-page-title"><div class="wf-eyebrow">Administrator</div><h1>New Service</h1><p>Enter the reason for the visit, the plant, the schedule, and the assigned technician. Then switch profiles to complete the Sidel and Arol forms.</p></header>' +
+    '<header class="wf-page-title"><div class="wf-eyebrow">Sidel</div><h1>New Service</h1><p>Enter the reason for the visit, the plant, the schedule, and the assigned technician. Then open the Sidel Form to confirm your part.</p></header>' +
     '<form class="wf-form" data-form="create" novalidate>' + groupFields(GENERAL_FIELDS, {}) + '<p class="wf-form-error" role="alert" hidden></p>' +
     '<div class="wf-actions"><button type="button" class="wf-btn wf-btn-outline" data-action="services">Cancel</button><button type="submit" class="wf-btn wf-btn-primary" value="create">Create service</button></div></form></div>';
 }
@@ -254,11 +272,12 @@ function renderCreate() {
 function renderGuide() {
   const backups = isAdministrator() ? '<button type="button" class="wf-btn wf-btn-primary" data-action="backup">Open backups</button>' : '';
   $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="home">Back to overview</button>' +
-    '<header class="wf-page-title"><h1>Preparation Guide</h1><p>Use the Profile menu to switch between Administrator, Sidel, Arol, and Technician. This pilot simulates each profile in the same browser. Everyone can read the service brief.</p></header><div class="wf-guide">' +
-    guideCard('calendar', 'Administrator · Create a service', 'Set the plant, schedule, assigned technician, and reason for the visit. You can also start with a sample service.') +
-    guideCard('clipboard', 'Sidel and Arol · Confirm their forms', 'Switch to Sidel to confirm contacts, access, and safety requirements. Then switch to Arol to confirm the equipment, work scope, tools, and parts.') +
-    guideCard('check', 'Technician · Prepare and close the visit', 'Review the brief and fill out the pre-visit checklist. Once both companies confirm, the Technician profile can submit the report and close the service.') +
-    guideCard('download', 'Administrator · Back up services', 'Export a JSON backup before switching browsers or moving the HTML file so you can restore your services.') +
+    '<header class="wf-page-title"><h1>Preparation Guide</h1><p>Use the Profile menu to try each role in this browser. All profiles can read the service brief.</p></header><div class="wf-guide">' +
+    guideCard('calendar', 'Sidel · Open the service', 'Enter the plant, schedule, assigned technician, and reason for the visit. Complete the Sidel Form with contacts, safety induction, and site coordination details.') +
+    guideCard('clipboard', 'Arol · Confirm the technical plan', 'Identify the line and capper, describe the work and symptoms, and confirm the tools, parts, and field support.') +
+    guideCard('pin', 'Customer · Confirm plant access', 'Confirm the on-site contact, entry instructions, production or access window, and any plant restrictions.') +
+    guideCard('check', 'Technician · Prepare and close the visit', 'The Arol field technician reviews the brief and saves the pre-visit checklist. Once Sidel, Arol, and the customer confirm, the technician can submit the visit report and close the service.') +
+    guideCard('download', 'Administrator · Review and back up services', 'Review the brief, progress, and each participant’s form. Export a JSON backup before switching browsers or moving the HTML file so you can recover your services.') +
     '</div><div class="wf-actions"><a class="wf-btn wf-btn-outline wf-link-btn" href="#samples">Browse sample services</a>' + backups + '</div>' +
     guideCard('stack', 'For your IT team', 'A shared rollout across devices would require company sign-in, role-based permissions, shared storage, and a change history.') + '</div>';
 }
@@ -274,7 +293,7 @@ function renderCurrent() {
   const label = visit.sample ? 'Sample visit' : 'Local visit';
   const back = visit.sample ? 'samples' : 'services';
   const actions = section === 'summary' ? '<button type="button" class="wf-btn wf-btn-outline wf-print" data-action="print">' + icon('printer', 16) + ' Print service brief</button>' : '';
-  const tabs = [['summary', 'Service Brief'], ['general', 'General Details'], ['sidel', 'Sidel Form'], ['arol', 'Arol Form'], ['technician', 'Technician Report']];
+  const tabs = [['summary', 'Service Brief'], ['general', 'General Details'], ['sidel', 'Sidel Form'], ['arol', 'Arol Form'], ['customer', 'Customer Form'], ['technician', 'Technician Report']];
   $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="' + back + '">Back to ' + back + '</button>' +
     '<header class="wf-page-title wf-visit-title"><div><div class="wf-eyebrow">' + escapeHtml(visit.id) + ' <span>·</span> ' + label + '</div><h1>' + escapeHtml(visit.title) +
     '</h1><p>' + escapeHtml([visit.client, visit.plant, visit.city].filter(Boolean).join(' · ')) + '</p></div><div class="wf-actions">' + statusBadge(visit) + actions + '</div></header>' +
@@ -287,15 +306,16 @@ function renderCurrent() {
 function workflowCard(current, section) {
   const { visit } = current;
   const info = sectionOf(visit, section);
-  const names = { sidel: 'Sidel', arol: 'Arol', technician: 'Technician Report' };
-  const descriptions = { sidel: 'Schedule, site access, and plant contacts', arol: 'Equipment, planned work, and spare parts', technician: 'Pre-visit checklist and service closeout' };
+  const names = { ...ROLE_NAMES, technician: 'Technician Report' };
+  const descriptions = { sidel: 'Schedule, safety induction, and coordination', arol: 'Equipment, planned work, and spare parts', customer: 'Plant contact, access, and production window', technician: 'Pre-visit checklist and service closeout' };
   const filled = SECTION_FIELDS[section].filter((field) => field.required && info.data?.[field.key]).length;
   const required = SECTION_FIELDS[section].filter((field) => field.required).length;
   const roleSymbol = section === 'technician' ? icon('clipboard', 18) : names[section][0];
   const action = canEditVisit(visit, section) ? (info.submitted ? 'Review' : 'Complete') : 'View';
+  const untracked = section === 'customer' && isHistoricalClose(visit);
   return '<article class="wf-card wf-stage"><div class="wf-stage-top"><span class="wf-stage-avatar wf-stage-' + section + '">' + roleSymbol + '</span><div><h3>' + names[section] + '</h3><p>' + descriptions[section] + '</p></div></div>' +
     '<div class="wf-stage-bottom"><span class="wf-stage-status' + (info.submitted ? ' is-confirmed' : '') + '">' +
-    (info.submitted ? icon('check', 15) + ' ' + (section === 'technician' ? 'Closed' : 'Confirmed') : filled ? 'Draft · ' + filled + ' of ' + required : 'Not started') + '</span>' +
+    (untracked ? 'Historical service' : info.submitted ? icon('check', 15) + ' ' + (section === 'technician' ? 'Closed' : 'Confirmed') : filled ? 'Draft · ' + filled + ' of ' + required : 'Not started') + '</span>' +
     '<a href="' + visitHref(visit.id, section) + '" class="wf-stage-link">' + action + '<span class="wf-visually-hidden"> ' + names[section] + '</span></a></div></article>';
 }
 
@@ -328,12 +348,17 @@ function renderSummary(current) {
   const { visit } = current;
   const sidel = sectionOf(visit, 'sidel');
   const arol = sectionOf(visit, 'arol');
+  const customer = sectionOf(visit, 'customer');
   const tech = sectionOf(visit, 'technician');
   const s = sidel.data || {};
   const a = arol.data || {};
+  const c = customer.data || {};
   const t = tech.data || {};
-  const pending = ['sidel', 'arol'].filter((name) => !sectionOf(visit, name).submitted).map((name) => ROLE_NAMES[name]);
-  const readiness = pending.length ? 'Awaiting confirmation from ' + pending.join(' and ') + '.' : tech.submitted ? 'The technician closed this service.' : 'Sidel and Arol have confirmed. Review the brief before heading to the plant.';
+  const pending = CONFIRMATIONS.filter((role) => !sectionOf(visit, role).submitted)
+    .map((role) => role === 'customer' ? 'the customer' : ROLE_NAMES[role]);
+  const readiness = statusOf(visit) === 'closed' ? 'The technician closed this service.' :
+    pending.length ? 'Awaiting confirmation from ' + roleList.format(pending) + '.' :
+    'Sidel, Arol, and the customer have confirmed. Review the brief before heading to the plant.';
   const address = s.address || visit.address;
   const mapLink = address ? '<a class="wf-map" href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent([address, visit.city].filter(Boolean).join(', ')) + '" target="_blank" rel="noopener noreferrer">Open map</a>' : '';
   const ppe = SECTION_FIELDS.sidel.filter((field) => field.type === 'checkbox' && s[field.key]).map((field) => field.label).join(', ');
@@ -349,7 +374,7 @@ function renderSummary(current) {
     dataCard('pin', 'Sidel Details',
       fact('Intervention type', optionLabel(s.intervention)) + fact('IPM', phoneContact(s.ipmName, s.ipmCompany, s.ipmPhone), true) +
       fact('On-site lead', phoneContact(s.siteLeadName, s.siteLeadCompany, s.siteLeadPhone), true) +
-      fact('Local customer contact', phoneContact(s.clientContact, '', s.clientPhone), true) + fact('Sidel personnel', s.sidelTeam) +
+      fact('Customer contact provided by Sidel', phoneContact(s.clientContact, '', s.clientPhone), true) + fact('Sidel personnel', s.sidelTeam) +
       fact('Personal protective equipment', ppe || (sidel.submitted ? 'Check the requirements with the plant contact' : '')) +
       fact('Safety orientation', s.trainingDate ? dateLabel(s.trainingDate) + (s.trainingTime ? ', ' + s.trainingTime + ' h' : '') : s.trainingTime) +
       fact('Site access and notes', s.siteNotes) + fact('Confirmation', confirmedStamp(sidel)), 'The Sidel form is still incomplete.') +
@@ -357,6 +382,11 @@ function renderSummary(current) {
       fact('Line number', a.lineNumber) + fact('Capper serial number', a.machineSerial) + fact('Lead FSE', a.leadFse) +
       fact('Arol personnel', a.assignedTeam) + fact('Planned work', a.workScope) + fact('Symptoms and history', a.symptoms) +
       fact('Spare parts and tools', a.partsAndTools) + fact('Technical notes', a.arolNotes) + fact('Confirmation', confirmedStamp(arol)), 'The Arol form is still incomplete.') +
+    dataCard('pin', 'Customer Details',
+      fact('On-site contact', phoneContact(c.siteContact, '', c.siteContactPhone), true) +
+      fact('Site access instructions', c.accessInstructions) + fact('Production or access window', c.productionWindow) +
+      fact('Plant requirements and restrictions', c.siteRequirements) + fact('Confirmation', confirmedStamp(customer)),
+      isHistoricalClose(visit) ? HISTORICAL_CONFIRMATION : 'The customer form is still incomplete.') +
     '</div></section><section class="wf-block"><div class="wf-block-title"><div><h2>Field Technician</h2></div></div><div class="wf-data-grid"><article class="wf-card wf-data"><header><span class="wf-icon-block">' +
     icon('check') + '</span><h3>Pre-Visit Checklist</h3></header><ul class="wf-checklist">' + checklist.map((field) => '<li><span class="wf-check-item' +
       (t[field.key] ? ' is-complete' : '') + '" aria-label="' + (t[field.key] ? 'Complete' : 'Pending') + '">' + (t[field.key] ? icon('check', 13) : '') + '</span>' + field.label + '</li>').join('') +
@@ -366,6 +396,10 @@ function renderSummary(current) {
 
 function renderSection(current, section) {
   const { visit } = current;
+  if (section === 'customer' && isHistoricalClose(visit)) {
+    return '<section class="wf-block wf-section-form"><div class="wf-block-title"><div><h2>Customer Form</h2><p>' +
+      HISTORICAL_CONFIRMATION + '</p></div></div></section>';
+  }
   const general = section === 'general';
   const fields = general ? GENERAL_FIELDS : SECTION_FIELDS[section];
   const info = general ? { data: visit, updatedAt: visit.updatedAt } : sectionOf(visit, section);
@@ -374,21 +408,21 @@ function renderSection(current, section) {
   const title = general ? 'General Details' : section === 'technician' ? 'Technician Report' : ROLE_NAMES[section] + ' Form';
   const closed = statusOf(visit) === 'closed';
   const editable = canEditVisit(visit, section);
-  const owner = general ? ROLE_NAMES.administrator : ROLE_NAMES[section];
+  const owner = general ? ROLE_NAMES.sidel : ROLE_NAMES[section];
   const message = closed ? 'This service is closed. The recorded details are read-only.' :
     !editable ? 'Read-only in this profile. Switch to ' + owner + ' to edit this section.' :
     general ? 'Update the reason for the visit, the plant, or the schedule.' :
     section === 'technician' ? 'Save your checklist before heading to the plant and record the outcome after the visit.' :
     'Complete the required fields before confirming the service.';
   const cannotClose = section === 'technician' && statusOf(visit) === 'pending';
-  const reconsider = general && ['sidel', 'arol'].some((role) => sectionOf(visit, role).submitted);
+  const reconsider = general && CONFIRMATIONS.some((role) => sectionOf(visit, role).submitted);
   const heading = '<section class="wf-block wf-section-form"><div class="wf-block-title"><div><h2>' + title + '</h2><p>' + message + '</p></div></div>' +
     (info.submitted ? '<div class="wf-notice is-positive">' + icon('check') + '<span>' + escapeHtml(confirmedStamp(info, section === 'technician')) + '.</span></div>' : '');
   if (!editable) return heading + '<div class="wf-form">' + groupFields(fields, info.data, true) + '</div></section>';
   return heading +
-    (reconsider ? '<div class="wf-notice">' + icon('warning') + '<span>Changing the general details requires Sidel and Arol to confirm again. Their previous answers are kept.</span></div>' : '') +
+    (reconsider ? '<div class="wf-notice">' + icon('warning') + '<span>Changing the general details requires Sidel, Arol, and the customer to confirm again. Their previous answers are kept.</span></div>' : '') +
     '<form class="wf-form" data-form="section" data-section="' + section + '" novalidate>' + groupFields(fields, values) +
-    (cannotClose ? '<div class="wf-notice">' + icon('warning') + '<span>Sidel and Arol must confirm before you can close the service. You can save the report as a draft.</span></div>' : '') +
+    (cannotClose ? '<div class="wf-notice">' + icon('warning') + '<span>' + CLOSE_BLOCKED + ' You can save the report as a draft.</span></div>' : '') +
     '<p class="wf-form-error" role="alert" hidden></p><div class="wf-actions">' +
     (general ? '' : '<button type="submit" class="wf-btn wf-btn-outline" value="draft" ' + (info.submitted ? 'hidden' : '') + '>Save draft</button>') +
     '<button type="submit" class="wf-btn wf-btn-primary" value="confirm"' + (cannotClose ? ' disabled' : '') + '>' +
@@ -508,11 +542,11 @@ function setFormBusy(form, busy) {
 }
 
 async function saveCreate(data) {
-  if (!isAdministrator()) throw new Error('Switch to Administrator to create a service.');
+  if (!canCreateVisit()) throw new Error('Switch to Sidel to create a service.');
   const { visit } = await pilot.request('/visits', { method: 'POST', body: data });
   if (!visit?.id) throw new Error('The service could not be created.');
   state.visits.set(visit.id, visit);
-  showToast('Service created. Switch profiles to complete the Sidel and Arol forms.');
+  showToast('Service created. Open the Sidel Form to continue.');
   if (parseRoute().page === 'new') navigate(visitHref(visit.id));
   renderDashboard();
   updateStorageStatus();
@@ -524,8 +558,8 @@ function updateSample(visit, section, data, submit) {
   if (section === 'general') {
     const changed = Object.entries(data).some(([key, value]) => String(visit[key] || '') !== value);
     Object.assign(updated, data);
-    if (changed) for (const role of ['sidel', 'arol']) {
-      updated.sections[role] = { ...sectionOf(visit, role), submitted: false };
+    if (changed) for (const role of CONFIRMATIONS) {
+      updated.sections[role] = { ...sectionOf(visit, role), submitted: false, updatedAt };
     }
   } else {
     updated.sections[section] = { data, submitted: submit, updatedAt };
@@ -538,7 +572,7 @@ async function saveSection(current, section, data, confirm) {
   const { visit } = current;
   if (!canEditVisit(visit, section)) throw new Error('This section is read-only in the current profile.');
   if (section === 'technician' && confirm && statusOf(visit) === 'pending') {
-    throw new Error('Sidel and Arol must confirm before you can close the service.');
+    throw new Error(CLOSE_BLOCKED);
   }
   const expectedUpdatedAt = section === 'general' ? visit.updatedAt : sectionOf(visit, section).updatedAt;
   const updated = visit.sample ? updateSample(visit, section, data, confirm) : (await pilot.request('/visits/' + encodeURIComponent(visit.id), {
@@ -683,8 +717,9 @@ function changeProfile(profile) {
   if (route.page === 'visit' && route.id) {
     const section = isAdministrator() ? 'summary' : pilot.profile;
     navigate(visitHref(route.id, section));
-  } else if (route.page === 'new' && !isAdministrator()) {
-    navigate('#home');
+  } else if (route.page === 'new') {
+    if (canCreateVisit()) showRoute();
+    else navigate('#home');
   } else if (route.page === 'guide') {
     renderGuide();
   }
@@ -732,8 +767,8 @@ document.addEventListener('submit', async (event) => {
   const creating = form.dataset.form === 'create';
   const section = form.dataset.section;
   const current = state.current;
-  if (creating && !isAdministrator()) {
-    validationError(form, 'Switch to Administrator to create a service.');
+  if (creating && !canCreateVisit()) {
+    validationError(form, 'Switch to Sidel to create a service.');
     return;
   }
   if (!creating && (!current || !canEditVisit(current.visit, section))) {
@@ -745,7 +780,7 @@ document.addEventListener('submit', async (event) => {
   const fields = general ? GENERAL_FIELDS : SECTION_FIELDS[section];
   validationError(form);
   if (section === 'technician' && confirm && statusOf(current.visit) === 'pending') {
-    validationError(form, 'Sidel and Arol must confirm before you can close the service.');
+    validationError(form, CLOSE_BLOCKED);
     return;
   }
   try {

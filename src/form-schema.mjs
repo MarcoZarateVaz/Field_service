@@ -9,7 +9,7 @@ export const GENERAL_FIELDS = [
   { key: 'endDate', label: 'End date', type: 'date', group: 'Schedule' },
   { key: 'time', label: 'Start time', type: 'time', group: 'Schedule', required: true },
   { key: 'timeZone', label: 'Time zone', group: 'Schedule', placeholder: 'e.g., Central Mexico time' },
-  { key: 'technician', label: 'Assigned technician', group: 'Schedule', required: true },
+  { key: 'technician', label: 'Assigned Arol field technician', group: 'Schedule', required: true },
 ];
 
 export const SECTION_FIELDS = {
@@ -46,6 +46,15 @@ export const SECTION_FIELDS = {
     { key: 'arolNotes', label: 'Documentation and technical notes', type: 'textarea', group: 'Technical preparation', placeholder: 'Include references to manuals, procedures, or file IDs' },
     { key: 'confirmedBy', label: 'Confirmed by', group: 'Arol confirmation', required: true },
     { key: 'confirmedEmail', label: 'Confirmation contact email', type: 'email', group: 'Arol confirmation', required: true },
+  ],
+  customer: [
+    { key: 'siteContact', label: 'On-site contact', group: 'Plant contact', required: true },
+    { key: 'siteContactPhone', label: 'On-site contact phone number', type: 'tel', group: 'Plant contact', required: true },
+    { key: 'accessInstructions', label: 'Site access instructions', type: 'textarea', group: 'Site access and production', required: true, placeholder: 'Include the entry gate, check-in process, and meeting point' },
+    { key: 'productionWindow', label: 'Production or access window', type: 'textarea', group: 'Site access and production', required: true, placeholder: 'Confirm when the technician can access the equipment and when production must resume' },
+    { key: 'siteRequirements', label: 'Plant requirements and restrictions', type: 'textarea', group: 'Site access and production', placeholder: 'List required permits, induction, PPE, or site restrictions' },
+    { key: 'confirmedBy', label: 'Confirmed by', group: 'Customer confirmation', required: true },
+    { key: 'confirmedEmail', label: 'Confirmation contact email', type: 'email', group: 'Customer confirmation', required: true },
   ],
   technician: [
     { key: 'checkBriefing', label: 'I reviewed the scope, the line, and the capper', type: 'checkbox', group: 'Pre-visit checklist' },

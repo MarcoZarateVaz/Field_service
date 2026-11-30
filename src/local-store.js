@@ -1,7 +1,8 @@
 (() => {
   const storageKey = 'field-service.pilot.v1';
   const kind = 'field-service-pilot';
-  const roles = ['sidel', 'arol', 'technician'];
+  const confirmingRoles = ['sidel', 'arol', 'customer'];
+  const roles = [...confirmingRoles, 'technician'];
   const visitId = /^SV-[A-F0-9]{16}$/;
   const timestamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
   let storage = null;
@@ -29,7 +30,8 @@
   }
 
   function canEdit(section) {
-    return section === (activeProfile === 'administrator' ? 'general' : activeProfile);
+    return activeProfile === 'sidel' && section === 'general' ||
+      roles.includes(section) && section === activeProfile;
   }
 
   function requireAdministrator(message) {
@@ -99,7 +101,11 @@
 
   function statusOf(sections) {
     if (sections.technician.submitted) return 'closed';
-    return sections.sidel.submitted && sections.arol.submitted ? 'ready' : 'pending';
+    return confirmingRoles.every(role => sections[role]?.submitted) ? 'ready' : 'pending';
+  }
+
+  function emptySection() {
+    return { data: {}, submitted: false, updatedAt: null };
   }
 
   function validateVisit(visit) {
@@ -113,7 +119,13 @@
     }
     const general = normalize(getGeneral(visit), schema.GENERAL_FIELDS, true);
     const sections = {};
+    const lacksCustomer = !Object.hasOwn(visit.sections, 'customer');
+    const legacyClosed = lacksCustomer && visit.sections.technician?.submitted === true;
     for (const role of roles) {
+      if (role === 'customer' && lacksCustomer) {
+        if (!legacyClosed) sections.customer = emptySection();
+        continue;
+      }
       const item = visit.sections[role];
       if (!knownKeys(item, ['data', 'submitted', 'updatedAt']) ||
           typeof item.submitted !== 'boolean' ||
@@ -127,8 +139,9 @@
         updatedAt: item.updatedAt
       };
     }
-    if (sections.technician.submitted && !(sections.sidel.submitted && sections.arol.submitted)) {
-      fail(400, 'The visit was closed before both Sidel and Arol confirmed.');
+    const requiredConfirmations = legacyClosed ? confirmingRoles.filter(role => role !== 'customer') : confirmingRoles;
+    if (sections.technician.submitted && !requiredConfirmations.every(role => sections[role].submitted)) {
+      fail(400, 'The visit was closed before all required parties confirmed.');
     }
     return {
       ...general, id: visit.id, createdAt: visit.createdAt, updatedAt: visit.updatedAt,
@@ -203,7 +216,7 @@
     const now = new Date().toISOString();
     return {
       ...general, id, createdAt: now, updatedAt: now, status: 'pending',
-      sections: Object.fromEntries(roles.map(role => [role, { data: {}, submitted: false, updatedAt: null }]))
+      sections: Object.fromEntries(roles.map(role => [role, emptySection()]))
     };
   }
 
@@ -221,7 +234,7 @@
     const normalized = normalize(data, general ? schema.GENERAL_FIELDS : schema.SECTION_FIELDS[section], general || submit);
     if (general && JSON.stringify(normalized) === JSON.stringify(getGeneral(visit))) return visit;
     if (section === 'technician' && submit && visit.status !== 'ready') {
-      fail(409, 'Sidel and Arol must confirm their forms before you can close the visit.');
+      fail(409, 'Sidel, Arol, and the customer must confirm their forms before you can close the visit.');
     }
     const updatedAt = new Date(Math.max(Date.now(), +new Date(visit.updatedAt) + 1)).toISOString();
     const sections = general
@@ -249,7 +262,7 @@
         return { visits: structuredClone(sorted) };
       }
       if (method === 'POST') {
-        requireAdministrator('Only the administrator can create a visit.');
+        if (activeProfile !== 'sidel') fail(403, 'Only Sidel can create a visit.');
         return saveVisit(newVisit(body));
       }
     }
