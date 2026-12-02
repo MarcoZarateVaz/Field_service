@@ -428,7 +428,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .search-field .icon { inset-inline-start: .68rem; }
 .status-field .icon { inset-inline-end: .63rem; width: 16px; height: 16px; }
 
-.services-scroll { overflow-x: auto; }
+.services-scroll { position: relative; overflow-x: auto; }
 .services-table { width: 100%; min-width: 720px; border-spacing: 0; text-align: start; }
 .services-table th {
   padding: .62rem .65rem;

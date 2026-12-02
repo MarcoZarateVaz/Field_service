@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="Field Service">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="description" content="A local pilot for planning and confirming Sidel and Arol service visits.">
-  <meta name="field-service-version" content="0.8">
-  <title>Field Service 0.8 · Local Pilot</title>
+  <meta name="field-service-version" content="0.9">
+  <title>Field Service 0.9 · Local Pilot</title>
   <!-- PILOT_STYLES -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
@@ -106,7 +106,20 @@
               <p class="hero-kicker"><span aria-hidden="true"></span>Field Service Coordination</p>
               <h1 id="dashboard-title">Service Dashboard</h1>
               <p class="hero-description">Prepare each visit with Sidel, Arol, and the customer. Review the service brief before heading to the plant.</p>
-              <button class="button-primary hero-action" type="button" data-action="new" hidden><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>New Service</button>
+              <div class="pilot-hero-actions">
+                <a id="sample-browser-link" class="sample-browse" href="#samples">View all 20 samples</a>
+                <button class="button-primary hero-action" type="button" data-action="new" hidden><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>New Service</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="sample-highlights" class="sample-highlights" aria-labelledby="sample-highlights-title" hidden>
+            <h2 id="sample-highlights-title">Examples to present</h2>
+            <div class="sample-shortcuts">
+              <a href="#visit/FS-1048?section=parts"><span>FS-1048 · Parts Tracker</span><strong>Partial delivery at the plant</strong></a>
+              <a href="#visit/FS-1048?section=history"><span>FS-1048 · Service History</span><strong>Sidel changes the visit date</strong></a>
+              <a href="#visit/FS-1056?section=history"><span>FS-1056 · Service History</span><strong>Arol replaces the technician</strong></a>
+              <a href="#visit/FS-1049"><span>FS-1049 · Service Brief</span><strong>Completed visit and PDF</strong></a>
             </div>
           </section>
 

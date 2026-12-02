@@ -1,0 +1,30 @@
+.pt-heading, .pt-item-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1rem; }
+.pt-heading > div { min-width: 0; }
+.pt-panel [data-parts-add-slot]:empty, .pt-panel [data-parts-slot]:empty { display: none; }
+.pt-panel.pt-editing :is([data-parts-action="add"], [data-parts-action="edit"]) { display: none; }
+.pt-card, .pt-editor { padding: 1rem 1.15rem; }
+.pt-card h3, .pt-editor h3 { min-width: 0; margin: 0; font-size: 1rem; color: var(--fs-ink); overflow-wrap: anywhere; }
+.pt-status { width: fit-content; padding: .25rem .6rem; border-radius: 1rem; background: #edf1f6; color: #44546b; font-weight: 650; font-size: .875rem; }
+.pt-partial { background: #fff1d1; color: #785b18; }
+.pt-complete { background: #e5f5ec; color: #235e42; }
+.pt-item-meta { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem; margin-top: .5rem; color: var(--fs-muted); font-size: .875rem; }
+.pt-item-meta b { color: var(--fs-ink); font-weight: 650; }
+.pt-steps { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .85rem; margin: 1rem 0 0; padding-top: .8rem; border-top: 1px solid var(--fs-line); }
+.pt-steps dt { color: var(--fs-muted); font-size: .875rem; font-weight: 650; }
+.pt-steps dd { margin: .15rem 0 0; overflow-wrap: anywhere; }
+.pt-date, .pt-remaining { color: var(--fs-muted); font-size: .875rem; }
+.pt-item-actions { margin-top: .9rem; }
+.pt-editor { min-width: 0; border: 1px solid var(--fs-line); border-radius: .7rem; background: white; }
+.pt-card .pt-editor { margin-top: .85rem; }
+.pt-editor p { margin: 0; }
+.pt-editor input, .pt-editor textarea { min-width: 0; font-size: 1rem; }
+.pt-confirm-fields { min-width: 0; padding: 0; margin: 0; border: 0; }
+.pt-confirm-fields[hidden], .pt-editor [hidden] { display: none; }
+.pt-signature { border-top: 1px solid var(--fs-line); padding-top: .75rem; }
+.pt-editor .wf-actions [data-parts-action="remove"] { margin-inline-end: auto; color: #942f36; }
+@media (max-width: 480px) {
+  .pt-steps { grid-template-columns: 1fr; }
+  .pt-card, .pt-editor { padding: .85rem; }
+  .pt-card .pt-editor { padding: .75rem 0 0; border-width: 1px 0 0; border-radius: 0; }
+}
+.pt-editor .pt-hint { color: var(--fs-muted); font-size: .875rem; }

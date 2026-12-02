@@ -1,6 +1,6 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'field-service-shell:' + encodeURIComponent(scope.href) + ':';
-const cacheName = cachePrefix + '0.8.0';
+const cacheName = cachePrefix + '0.9.0';
 const index = new URL('index.html', scope);
 const shell = new Map([
   ['index.html', ['text/html']],

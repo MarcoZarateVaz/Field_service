@@ -23,7 +23,8 @@ def build_styles():
     base_styles = base_styles.replace("./assets/inter.woff2", font)
     base_styles = base_styles.replace("url('./assets/hero.webp')", "var(--pilot-hero-photo)")
     base_styles = f":root {{ --pilot-hero-photo: url('{photo}'); --pilot-app-logo: url('{icon}'); }}\n" + base_styles
-    styles = "\n".join((base_styles, read_source("workflow.css"), read_source("pilot.css")))
+    extra_styles = ("workflow.css", "pilot.css", "parts.css", "audit-ui.css")
+    styles = "\n".join([base_styles] + [read_source(name) for name in extra_styles])
     license_text = read_source("licenses/Inter-OFL.txt").replace("-->", "-- >")
     return (
         '  <meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
@@ -52,6 +53,8 @@ def build_script():
         read_source("notifications.js"),
         read_source("pdf-report.js"),
         read_source("install.js"),
+        read_source("audit-ui.js"),
+        read_source("parts-ui.js"),
         "(function () {",
         "'use strict';",
         schema,

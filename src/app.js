@@ -5,6 +5,9 @@ const CONFIRMATIONS = ['sidel', 'arol', 'customer'];
 const SECTIONS = [...CONFIRMATIONS, 'technician'];
 const CLOSE_BLOCKED = 'Sidel, Arol, and the customer must confirm before you can close the service.';
 const HISTORICAL_CONFIRMATION = 'This service closed before customer confirmation was part of the workflow.';
+const SCHEDULE_FIELDS = ['date', 'endDate', 'time', 'timeZone'];
+const PERSONNEL_FIELDS = { sidel: ['siteLeadName'], arol: ['assignedTechnician', 'leadFse'] };
+const RECORD_TABS = { parts: 'Parts Tracker', history: 'Service History' };
 const roleList = new Intl.ListFormat('en-US', { type: 'conjunction' });
 const STATUS = { pending: 'Pending Confirmation', ready: 'Ready for Visit', closed: 'Closed', cancelled: 'Cancelled' };
 const DASHBOARD_LABELS = { home: 'Overview', services: 'Services', samples: 'Sample Services' };
@@ -16,6 +19,7 @@ const state = {
   visits: new Map(),
   current: null,
   backupText: null,
+  auditSigners: new Map(),
   routeVersion: 0,
   filter: 'all',
   search: '',
@@ -121,7 +125,10 @@ function updateStorageStatus() {
   const status = $('#pilot-storage-status');
   if (status) status.textContent = pilot.persistent ? 'On this device' : 'Temporary storage';
   const notice = $('#pilot-storage-notice');
-  if (notice) notice.hidden = pilot.persistent;
+  if (notice) {
+    notice.hidden = pilot.persistent;
+    if (pilot.storageIssue) notice.textContent = pilot.storageIssue + ' New changes will last only in this tab. Export them with Backups before closing it.';
+  }
 }
 
 function dashboardItems() {
@@ -144,6 +151,16 @@ function normalize(value) {
 function renderDashboard() {
   const list = $('#service-list');
   if (!list) return;
+  const samplePage = parseRoute().page === 'samples';
+  $('#sample-highlights').hidden = !samplePage;
+  const browse = $('#sample-browser-link');
+  browse.href = samplePage ? '#home' : '#samples';
+  browse.textContent = samplePage ? 'Back to overview' : 'View all ' + state.samples.size + ' samples';
+  $('#dashboard-title').textContent = samplePage ? 'Sample Services' : 'Service Dashboard';
+  $('.hero-description').textContent = samplePage
+    ? 'Explore 20 fictional services. Switch profiles to try each step. Practice changes reset when you reload.'
+    : 'Prepare each visit with Sidel, Arol, and the customer. Review the service brief before heading to the plant.';
+  $('#services-title').textContent = samplePage ? 'Sample service list' : 'Services';
   const visits = dashboardItems();
   const query = normalize(state.search.trim());
   const filtered = visits.filter((visit) =>
@@ -200,7 +217,7 @@ function parseRoute() {
   const [base, query] = location.hash.slice(1).split('?');
   const [page, id] = base.split('/');
   const rawSection = new URLSearchParams(query).get('section');
-  const section = ['summary', 'general', ...SECTIONS].includes(rawSection) ? rawSection : null;
+  const section = ['summary', 'general', ...SECTIONS, ...Object.keys(RECORD_TABS)].includes(rawSection) ? rawSection : null;
   try {
     return { page: page || 'home', id: id && decodeURIComponent(id), section };
   } catch {
@@ -243,6 +260,11 @@ async function showRoute() {
   const version = ++state.routeVersion;
   state.current = null;
   if (inDashboard(route.page)) {
+    if (route.page === 'samples') {
+      state.search = '';
+      state.filter = 'all';
+      $('#service-search').value = '';
+    }
     switchPage(route.page, DASHBOARD_LABELS[route.page]);
     renderDashboard();
     if (route.page === 'services') requestAnimationFrame(() => $('#services')?.scrollIntoView({ block: 'start' }));
@@ -261,7 +283,7 @@ async function showRoute() {
     renderGuide();
     return;
   }
-  switchPage('visit', 'Service Brief');
+  switchPage('visit', RECORD_TABS[route.section] || 'Service Brief');
   if (route.page !== 'visit' || !route.id) {
     detailMessage('Open a service from the dashboard.');
     return;
@@ -280,20 +302,21 @@ async function showRoute() {
 function renderCreate() {
   $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="services">Back to services</button>' +
     '<header class="wf-page-title"><div class="wf-eyebrow">Sidel</div><h1>New Service</h1><p>Enter the reason for the visit, the plant, and the schedule. Then open the Sidel Form to confirm your part.</p></header>' +
-    '<form class="wf-form" data-form="create" novalidate>' + groupFields(GENERAL_FIELDS, {}) + '<p class="wf-form-error" role="alert" hidden></p>' +
+    '<form class="wf-form" data-form="create" novalidate>' + groupFields(GENERAL_FIELDS, {}) + auditFields() + '<p class="wf-form-error" role="alert" hidden></p>' +
     '<div class="wf-actions"><button type="button" class="wf-btn wf-btn-outline" data-action="services">Cancel</button><button type="submit" class="wf-btn wf-btn-primary" value="create">Create service</button></div></form></div>';
 }
 
 function renderGuide() {
   $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="home">Back to overview</button>' +
     '<header class="wf-page-title"><h1>Preparation Guide</h1><p>Use the Profile menu to try each role in this browser. All profiles can read the service brief.</p></header><div class="wf-guide">' +
-    guideCard('calendar', 'Sidel · Open the service', 'Enter the plant, schedule, and reason for the visit. Complete the Sidel Form with contacts, safety induction, and site coordination details.') +
-    guideCard('clipboard', 'Arol · Confirm the technical plan', 'Assign the field technician, identify the line and capper, and confirm the scope, tools, parts, and field support.') +
-    guideCard('pin', 'Customer · Confirm plant access', 'Confirm the on-site contact, entry instructions, production or access window, and any plant restrictions.') +
+    guideCard('calendar', 'Sidel · Open the service', 'Enter the plant, schedule, and reason for the visit. Complete the Sidel Form. Add parts and record their shipments in Parts Tracker.') +
+    guideCard('clipboard', 'Arol · Confirm the technical plan', 'Assign the field technician, identify the line and capper, and confirm the work and field support. Review shipment and receipt details in Parts Tracker.') +
+    guideCard('pin', 'Customer · Confirm plant access', 'Confirm the on-site contact, entry instructions, production or access window, and plant restrictions. Record parts confirmed on site in Parts Tracker.') +
     guideCard('check', 'Technician · Prepare and close the visit', 'The Arol field technician reviews the brief and saves the pre-visit checklist. Once Sidel, Arol, and the customer confirm, the technician can submit the visit report and close the service.') +
-    guideCard('download', 'Administrator · Review and back up services', 'Review the brief, progress, and each participant’s form. Export a JSON backup before switching browsers or moving the HTML file so you can recover your services.') +
+    guideCard('download', 'Administrator · Review and back up services', 'Review the brief, participant forms, parts, and Service History. Export a JSON backup when you need to transfer the records to another browser.') +
+    guideCard('clipboard', 'Service History · Record who made each change', 'Enter your name when you save. Include a reason when rescheduling, changing assigned personnel, changing parts, or cancelling. Service History shows who made each recorded change and when.') +
     '</div><div class="wf-actions"><a class="wf-btn wf-btn-outline wf-link-btn" href="#samples">Browse sample services</a></div>' +
-    guideCard('stack', 'For your IT team', 'A shared rollout across devices would require company sign-in, role-based permissions, shared storage, and a change history.') + '</div>';
+    guideCard('stack', 'For your IT team', 'This pilot stores service history and parts in this browser and its backups. Coordinating across devices requires shared storage and company sign-in.') + '</div>';
 }
 
 function guideCard(symbol, title, copy) {
@@ -319,7 +342,11 @@ function renderCurrent() {
   const download = '<button type="button" class="wf-btn wf-btn-outline" data-action="download-pdf">' + icon('download', 16) + ' Download PDF</button>';
   const print = section === 'summary' ? '<button type="button" class="wf-btn wf-btn-outline wf-print" data-action="print">' + icon('printer', 16) + ' Print service brief</button>' : '';
   const cancellation = pilot.canCancel(visit) ? '<button type="button" class="wf-btn wf-btn-outline wf-btn-danger" data-action="cancel-visit">Cancel service</button>' : '';
-  const tabs = [['summary', 'Service Brief'], ['general', 'General Details'], ['sidel', 'Sidel Form'], ['arol', 'Arol Form'], ['customer', 'Customer Form'], ['technician', 'Technician Report']];
+  const tabs = [['summary', 'Service Brief'], ['general', 'General Details'], ['sidel', 'Sidel Form'], ['arol', 'Arol Form'], ['customer', 'Customer Form'], ['technician', 'Technician Report'], ...Object.entries(RECORD_TABS)];
+  const context = { GENERAL_FIELDS, SECTION_FIELDS, FIELD_OPTION_LABELS, roleNames: ROLE_NAMES, statusNames: STATUS };
+  const content = section === 'summary' ? renderSummary(current) :
+    section === 'parts' ? window.FIELD_SERVICE_PARTS.render(visit, pilot.profile) :
+    section === 'history' ? window.FIELD_SERVICE_AUDIT.render(visit, context) : renderSection(current, section);
   $('#detail').innerHTML = '<div class="wf-page"><button type="button" class="wf-back" data-action="' + back + '">Back to ' + back + '</button>' +
     '<header class="wf-page-title wf-visit-title"><div><div class="wf-eyebrow">' + escapeHtml(visit.id) + ' <span>·</span> ' + label + '</div><h1>' + escapeHtml(visit.title) +
     '</h1><p>' + escapeHtml([visit.client, visit.plant, visit.city].filter(Boolean).join(' · ')) + '</p></div><div class="wf-actions">' + statusBadge(visit) + download + print + cancellation + '</div></header>' +
@@ -327,7 +354,11 @@ function renderCurrent() {
     cancellationNotice(visit) +
     '<nav class="wf-tabs" aria-label="Service brief sections">' + tabs.map(([key, title]) => '<a href="' + visitHref(visit.id, key) + '"' +
       (section === key ? ' aria-current="page"' : '') + '>' + title + '</a>').join('') + '</nav>' +
-    (section === 'summary' ? renderSummary(current) : renderSection(current, section)) + '</div>';
+    content + '</div>';
+  const tabList = $('#detail .wf-tabs');
+  const activeTab = tabList.querySelector('[aria-current="page"]');
+  const overflow = activeTab.getBoundingClientRect().right - tabList.getBoundingClientRect().right;
+  if (overflow > 0) tabList.scrollLeft += Math.ceil(overflow);
 }
 
 function workflowCard(current, section) {
@@ -394,6 +425,7 @@ function renderSummary(current) {
   const checklist = SECTION_FIELDS.technician.filter((field) => field.type === 'checkbox');
   return '<section class="wf-block"><div class="wf-block-title"><div><h2>Visit Readiness</h2><p>' + readiness + '</p></div></div><div class="wf-stage-grid">' +
     SECTIONS.map((name) => workflowCard(current, name)).join('') + '</div></section>' +
+    '<div class="wf-actions">' + Object.entries(RECORD_TABS).map(([key, label]) => '<a class="wf-btn wf-btn-outline wf-link-btn" href="' + visitHref(visit.id, key) + '">' + label + '</a>').join('') + '</div>' +
     '<section class="wf-block"><div class="wf-block-title"><div><h2>Visit Details</h2><p>Review the reason for the visit, the schedule, the contacts, and the equipment before heading to the plant.</p></div></div>' +
     '<article class="wf-card wf-overview"><dl class="wf-key-facts">' +
     groupFact('Schedule', escapeHtml(completeDate(visit)), 'calendar') +
@@ -438,6 +470,8 @@ function renderSection(current, section) {
   const status = statusOf(visit);
   const editable = canEditVisit(visit, section);
   const owner = general ? ROLE_NAMES.sidel : ROLE_NAMES[section];
+  const parts = ['sidel', 'arol', 'customer'].includes(section)
+    ? '<div class="wf-actions"><a class="wf-btn wf-btn-outline wf-link-btn" href="' + visitHref(visit.id, 'parts') + '">Open Parts Tracker</a></div>' : '';
   const message = status === 'cancelled' ? 'This service was cancelled. The recorded details are read-only.' :
     status === 'closed' ? 'This service is closed. The recorded details are read-only.' :
     !editable ? 'Read-only in this profile. Switch to ' + owner + ' to edit this section.' :
@@ -447,11 +481,12 @@ function renderSection(current, section) {
   const cannotClose = section === 'technician' && statusOf(visit) === 'pending';
   const reconsider = general && CONFIRMATIONS.some((role) => sectionOf(visit, role).submitted);
   const heading = '<section class="wf-block wf-section-form"><div class="wf-block-title"><div><h2>' + title + '</h2><p>' + message + '</p></div></div>' +
-    (info.submitted ? '<div class="wf-notice is-positive">' + icon('check') + '<span>' + escapeHtml(confirmedStamp(info, section === 'technician')) + '.</span></div>' : '');
+    (info.submitted ? '<div class="wf-notice is-positive">' + icon('check') + '<span>' + escapeHtml(confirmedStamp(info, section === 'technician')) + '.</span></div>' : '') + parts;
   if (!editable) return heading + '<div class="wf-form">' + groupFields(fields, info.data, true) + '</div></section>';
   return heading +
-    (reconsider ? '<div class="wf-notice">' + icon('warning') + '<span>Changing the general details requires Sidel, Arol, and the customer to confirm again. Their previous answers are kept.</span></div>' : '') +
+    (reconsider ? '<div class="wf-notice">' + icon('warning') + '<span>Schedule changes preserve existing confirmations. Updating other general details asks Sidel, Arol, and the customer to confirm again.</span></div>' : '') +
     '<form class="wf-form" data-form="section" data-section="' + section + '" novalidate>' + groupFields(fields, values) +
+    auditFields() +
     (cannotClose ? '<div class="wf-notice">' + icon('warning') + '<span>' + CLOSE_BLOCKED + ' You can save the report as a draft.</span></div>' : '') +
     '<p class="wf-form-error" role="alert" hidden></p><div class="wf-actions">' +
     (general ? '' : '<button type="submit" class="wf-btn wf-btn-outline" value="draft" ' + (info.submitted ? 'hidden' : '') + '>Save draft</button>') +
@@ -514,6 +549,67 @@ function validationError(form, message) {
   error.textContent = message || '';
 }
 
+function signerName() {
+  return state.auditSigners.get(pilot.profile) || '';
+}
+
+function auditFields(id = 'audit-fields', hidden = false) {
+  return '<fieldset class="wf-fieldset audit-edit" id="' + id + '"' + (hidden ? ' hidden' : '') + '><legend>Change Record</legend><div class="wf-field-grid">' +
+    '<label class="wf-field"><span>Your name</span><input type="text" name="audit-signed-by" maxlength="120" value="' + escapeHtml(signerName()) + '" required autocomplete="name"></label>' +
+    '<label class="wf-field wf-field-wide"><span data-audit-reason-label>Change note (optional)</span><textarea name="audit-reason" rows="2" maxlength="1000" aria-describedby="' + id + '-hint"></textarea></label>' +
+    '<p class="wf-time-hint wf-field-wide" id="' + id + '-hint" data-audit-reason-hint role="status" hidden></p></div></fieldset>';
+}
+
+function requiredChangeReason(visit, section, values) {
+  if (!visit) return '';
+  const existing = section === 'general' ? visit : sectionOf(visit, section).data;
+  const differs = (key) => String(values[key] ?? '').trim() !== String(existing[key] ?? '').trim();
+  if (section === 'general' && SCHEDULE_FIELDS.some(differs)) return 'Explain why the visit schedule changed.';
+  const personnel = PERSONNEL_FIELDS[section] || [];
+  if (personnel.some((key) => String(existing[key] ?? '').trim() && differs(key))) {
+    return 'Explain why the assigned personnel changed.';
+  }
+  return '';
+}
+
+function setReasonRequirement(form, message) {
+  const reason = form.querySelector('[name="audit-reason"]');
+  const label = form.querySelector('[data-audit-reason-label]');
+  const hint = form.querySelector('[data-audit-reason-hint]');
+  if (hint.textContent === message) return;
+  reason.required = Boolean(message);
+  label.textContent = message ? 'Reason for change (required)' : 'Change note (optional)';
+  hint.textContent = message;
+  hint.hidden = !message;
+}
+
+function handleAuditInput(event) {
+  const form = event.target.closest('form[data-form="section"]');
+  if (!form || !state.current) return;
+  const section = form.dataset.section;
+  const keys = section === 'general' ? SCHEDULE_FIELDS : PERSONNEL_FIELDS[section];
+  const changed = event.target.name;
+  if (!keys || !(keys.includes(changed) || (section === 'general' && ['time-hour', 'time-minute'].includes(changed)))) return;
+  const fieldValue = (name) => form.elements.namedItem(name)?.value.trim() || '';
+  const scheduleTime = [fieldValue('time-hour'), fieldValue('time-minute')];
+  const values = Object.fromEntries(keys.map((key) => [key, key === 'time'
+    ? (scheduleTime.every((part) => !part) ? '' : scheduleTime.map((part) => part.padStart(2, '0')).join(':'))
+    : fieldValue(key)]));
+  setReasonRequirement(form, requiredChangeReason(state.current.visit, section, values));
+}
+
+function readChangeRecord(container, reasonMessage = '') {
+  const signerField = container.querySelector('[name="audit-signed-by"]');
+  const reasonField = container.querySelector('[name="audit-reason"]');
+  signerField.removeAttribute('aria-invalid');
+  reasonField.removeAttribute('aria-invalid');
+  const signedBy = signerField.value.trim();
+  const reason = reasonField.value.trim();
+  if (!signedBy) invalidField(signerField, 'Enter your name to sign this change.');
+  if (reasonMessage && !reason) invalidField(reasonField, reasonMessage);
+  return { signedBy, reason };
+}
+
 function invalidField(element, message) {
   element.setAttribute('aria-invalid', 'true');
   element.focus();
@@ -571,10 +667,12 @@ function setFormBusy(form, busy) {
   }
 }
 
-async function saveCreate(data) {
+async function saveCreate(data, details) {
   if (!canCreateVisit()) throw new Error('Switch to Sidel to create a service.');
-  const { visit } = await pilot.request('/visits', { method: 'POST', body: data });
+  const profile = pilot.profile;
+  const { visit } = await pilot.request('/visits', { method: 'POST', body: { ...data, ...details } });
   if (!visit?.id) throw new Error('The service could not be created.');
+  state.auditSigners.set(profile, details.signedBy);
   state.visits.set(visit.id, visit);
   showToast('Service created. Open the Sidel Form to continue.');
   if (parseRoute().page === 'new') navigate(visitHref(visit.id));
@@ -583,35 +681,39 @@ async function saveCreate(data) {
   updateStorageStatus();
 }
 
-function updateSample(visit, section, data, submit) {
-  const updatedAt = new Date().toISOString();
-  const updated = { ...visit, updatedAt, sections: { ...visit.sections } };
-  if (section === 'general') {
-    const changed = Object.entries(data).some(([key, value]) => String(visit[key] || '') !== value);
-    Object.assign(updated, data);
-    if (changed) for (const role of CONFIRMATIONS) {
-      updated.sections[role] = { ...sectionOf(visit, role), submitted: false, updatedAt };
-    }
-  } else {
-    updated.sections[section] = { data, submitted: submit, updatedAt };
-  }
-  state.samples.set(visit.id, updated);
+async function commitUpdate(visit, body) {
+  const profile = pilot.profile;
+  const updated = visit.sample ? { ...pilot.updateVisit(visit, body), sample: true } :
+    (await pilot.request('/visits/' + encodeURIComponent(visit.id), { method: 'PATCH', body })).visit;
+  if (!updated?.id) throw new Error('Your changes could not be saved.');
+  state.auditSigners.set(profile, body.signedBy);
+  (visit.sample ? state.samples : state.visits).set(updated.id, updated);
   return updated;
 }
 
-async function saveSection(current, section, data, confirm) {
+async function saveParts(visit, body) {
+  const current = state.current;
+  if (!current || current.visit.id !== visit.id) throw new Error('Open this service before changing parts.');
+  const updated = await commitUpdate(visit, body);
+  if (state.current === current) {
+    state.current = { ...current, visit: updated };
+    renderCurrent();
+    $('#detail .wf-tabs [aria-current="page"]')?.focus({ preventScroll: true });
+  }
+  renderDashboard();
+  updateStorageStatus();
+  showToast(visit.sample ? 'Parts tracker updated. Sample visit.' : 'Parts tracker updated.');
+  return updated;
+}
+
+async function saveSection(current, section, data, confirm, details) {
   const { visit } = current;
   if (!canEditVisit(visit, section)) throw new Error('This section is read-only in the current profile.');
   if (section === 'technician' && confirm && statusOf(visit) === 'pending') {
     throw new Error(CLOSE_BLOCKED);
   }
   const expectedUpdatedAt = section === 'general' ? visit.updatedAt : sectionOf(visit, section).updatedAt;
-  const updated = visit.sample ? updateSample(visit, section, data, confirm) : (await pilot.request('/visits/' + encodeURIComponent(visit.id), {
-    method: 'PATCH',
-    body: { section, data, submit: confirm, expectedUpdatedAt: expectedUpdatedAt || null },
-  })).visit;
-  if (!updated) throw new Error('Your changes could not be saved.');
-  if (!visit.sample) state.visits.set(updated.id, updated);
+  const updated = await commitUpdate(visit, { section, data, submit: confirm, expectedUpdatedAt: expectedUpdatedAt || null, ...details });
   const message = section === 'general' ? 'General details updated.' : section === 'technician' && confirm ? 'Service closed.' :
     confirm ? 'Confirmation saved.' : 'Draft saved.';
   showToast(visit.sample ? message + ' Sample visit.' : message);
@@ -648,8 +750,8 @@ function showCancellation() {
   if (!visit || !pilot.canCancel(visit)) return;
   openDialog('Cancel service',
     '<p>Enter your name and the reason for cancelling. The service will become read-only.</p>' +
-    '<form class="wf-form" data-form="cancel" data-id="' + escapeHtml(visit.id) + '" novalidate>' +
-    '<label class="wf-field"><span>Signed by</span><input type="text" name="signedBy" maxlength="120" required autocomplete="name"></label>' +
+    '<form class="wf-form" data-form="cancel" data-id="' + escapeHtml(visit.id) + '" data-version="' + escapeHtml(visit.updatedAt) + '" novalidate>' +
+    '<label class="wf-field"><span>Signed by</span><input type="text" name="signedBy" value="' + escapeHtml(signerName()) + '" maxlength="120" required autocomplete="name"></label>' +
     '<label class="wf-field"><span>Cancellation reason</span><textarea name="reason" rows="3" maxlength="1000" required></textarea></label>' +
     '<p class="wf-form-error" role="alert" hidden></p><div class="wf-actions">' +
     '<button type="button" class="wf-btn wf-btn-outline" data-action="close-dialog">Keep service</button>' +
@@ -668,14 +770,16 @@ async function submitCancellation(form) {
     const reason = form.elements.namedItem('reason');
     signer.removeAttribute('aria-invalid');
     reason.removeAttribute('aria-invalid');
-    const details = { signedBy: signer.value.trim(), reason: reason.value.trim() };
+    const details = { signedBy: signer.value.trim(), reason: reason.value.trim(), expectedUpdatedAt: form.dataset.version };
     if (!details.signedBy) invalidField(signer, 'Enter your name to sign the cancellation.');
     if (!details.reason) invalidField(reason, 'Enter a cancellation reason.');
     setFormBusy(form, true);
     const { visit } = current;
+    const profile = pilot.profile;
     const updated = visit.sample ? pilot.cancelVisit(visit, details) :
       (await pilot.request('/visits/' + encodeURIComponent(visit.id) + '/cancel', { method: 'POST', body: details })).visit;
     if (!updated?.cancellation) throw new Error('The service could not be cancelled.');
+    state.auditSigners.set(profile, details.signedBy);
     (visit.sample ? state.samples : state.visits).set(updated.id, updated);
     if (activeDialog?.open && activeDialog.contains(form)) activeDialog.close();
     if (state.current === current) navigate(visitHref(updated.id, 'summary'));
@@ -708,10 +812,10 @@ function showBackup() {
   state.backupText = null;
   openDialog('Service Backups',
     '<p>Export a backup before changing browsers or moving this HTML file.</p>' +
-    '<section class="wf-backup-box"><h3>Export data</h3><p>The backup includes services created in this browser and their forms.</p>' +
+    '<section class="wf-backup-box"><h3>Export data</h3><p>The backup includes local service forms, parts, and history.</p>' +
     '<button type="button" class="wf-btn wf-btn-outline" data-action="export-backup">' + icon('download', 17) + ' Download JSON</button></section>' +
     '<section class="wf-backup-box"><h3>Import data</h3><p>Importing a backup adds new services and updates existing services with any newer versions.</p>' +
-    '<label class="wf-field wf-file"><span>Select a JSON backup</span><input type="file" accept=".json,application/json" id="backup-file"></label>' +
+    '<label class="wf-field wf-file"><span>Select a JSON backup</span><input type="file" accept=".json,application/json" id="backup-file"></label>' + auditFields('backup-audit-fields', true) +
     '<button class="wf-btn wf-btn-primary" type="button" data-action="import-backup" hidden>Confirm import</button></section>' +
     '<p class="wf-backup-feedback" role="status" hidden></p>');
 }
@@ -754,7 +858,9 @@ function exportBackup() {
 async function previewBackup(input) {
   if (!isAdministrator() || !activeDialog?.contains(input)) return;
   const confirm = activeDialog.querySelector('[data-action="import-backup"]');
+  const audit = activeDialog.querySelector('#backup-audit-fields');
   confirm.hidden = true;
+  audit.hidden = true;
   state.backupText = null;
   backupFeedback('');
   const file = input.files?.[0];
@@ -765,6 +871,7 @@ async function previewBackup(input) {
     const report = pilot.previewImport(contents);
     state.backupText = contents;
     confirm.hidden = !report.added && !report.updated;
+    audit.hidden = confirm.hidden;
     backupFeedback('Preview · ' + backupCounts(report) + '.');
   } catch (error) {
     if (activeDialog.open && activeDialog.contains(input) && input.files?.[0] === file) backupFeedback(error.message, true);
@@ -773,17 +880,30 @@ async function previewBackup(input) {
 
 async function importBackup() {
   if (!isAdministrator() || !state.backupText) return;
+  const confirm = activeDialog.querySelector('[data-action="import-backup"]');
+  if (confirm.disabled) return;
+  const input = activeDialog.querySelector('#backup-file');
+  confirm.disabled = true;
+  input.disabled = true;
   try {
-    const result = pilot.importBackup(state.backupText);
+    const details = readChangeRecord(activeDialog);
+    const result = await pilot.importBackup(state.backupText, details);
+    state.auditSigners.set(pilot.profile, details.signedBy);
     state.backupText = null;
-    activeDialog.querySelector('[data-action="import-backup"]').hidden = true;
-    activeDialog.querySelector('#backup-file').value = '';
-    backupFeedback('Import complete · ' + backupCounts(result) + '.');
+    if (activeDialog.contains(confirm)) {
+      confirm.hidden = true;
+      activeDialog.querySelector('#backup-audit-fields').hidden = true;
+      input.value = '';
+      backupFeedback('Import complete · ' + backupCounts(result) + '.');
+    }
     await loadDashboard();
     const route = parseRoute();
-    if (route.page === 'visit' && (!route.section || route.section === 'summary')) await showRoute();
+    if (route.page === 'visit') await showRoute();
   } catch (error) {
-    backupFeedback(error.message, true);
+    if (activeDialog.contains(confirm)) backupFeedback(error.message, true);
+  } finally {
+    confirm.disabled = false;
+    input.disabled = false;
   }
 }
 
@@ -808,7 +928,7 @@ function changeProfile(profile) {
   if (activeDialog?.open) activeDialog.close();
   const route = parseRoute();
   if (route.page === 'visit' && route.id) {
-    const section = isAdministrator() ? 'summary' : pilot.profile;
+    const section = Object.hasOwn(RECORD_TABS, route.section) ? route.section : isAdministrator() ? 'summary' : pilot.profile;
     navigate(visitHref(route.id, section));
   } else if (route.page === 'new') {
     if (canCreateVisit()) showRoute();
@@ -853,7 +973,10 @@ document.addEventListener('click', (event) => {
 document.addEventListener('change', (event) => {
   if (event.target.id === 'profile-select') changeProfile(event.target.value);
   else if (event.target.id === 'backup-file') previewBackup(event.target);
+  else handleAuditInput(event);
 });
+
+document.addEventListener('input', handleAuditInput);
 
 document.addEventListener('submit', async (event) => {
   const form = event.target.closest('form[data-form]');
@@ -885,9 +1008,12 @@ document.addEventListener('submit', async (event) => {
   }
   try {
     const data = formValues(form, fields, confirm);
+    const requiredReason = creating ? '' : requiredChangeReason(current.visit, section, data);
+    setReasonRequirement(form, requiredReason);
+    const details = readChangeRecord(form, requiredReason);
     setFormBusy(form, true);
-    if (creating) await saveCreate(data);
-    else await saveSection(current, section, data, confirm);
+    if (creating) await saveCreate(data, details);
+    else await saveSection(current, section, data, confirm, details);
   } catch (error) {
     validationError(form, error.message);
   } finally {
@@ -901,6 +1027,7 @@ $('#service-search')?.addEventListener('input', (event) => {
 });
 $('#status-filter')?.addEventListener('change', (event) => setFilter(event.target.value));
 window.addEventListener('hashchange', showRoute);
+window.FIELD_SERVICE_PARTS.bind({ current: () => state.current?.visit, save: saveParts, getSigner: signerName });
 updateStorageStatus();
 updateProfileControls();
 syncNotifications();

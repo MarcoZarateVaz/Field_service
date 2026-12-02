@@ -5,6 +5,8 @@
   const BODY_WIDTH = PAGE_WIDTH - MARGIN * 2;
   const BODY_BOTTOM = 734;
   const TEXT_LINE = 14;
+  const ROW_LABEL_WIDTH = 167;
+  const ROW_VALUE_WIDTH = BODY_WIDTH - ROW_LABEL_WIDTH - 18;
   const COLORS = {
     navy: '0.05 0.10 0.18',
     navyLight: '0.10 0.17 0.27',
@@ -21,7 +23,8 @@
     positive: '0.20 0.36 0.12',
   };
   const ROLES = {
-    sidel: 'Sidel', arol: 'Arol', customer: 'Customer', technician: 'Technician',
+    administrator: 'Administrator', sidel: 'Sidel', arol: 'Arol', customer: 'Customer',
+    technician: 'Technician', system: 'System',
   };
   const STATUS = {
     pending: 'Pending Confirmation',
@@ -30,6 +33,36 @@
     cancelled: 'Cancelled',
   };
   const CONFIRMATIONS = ['sidel', 'arol', 'customer'];
+  const AUDIT_TYPES = {
+    created: 'Service created',
+    edited: 'Service updated',
+    'draft-saved': 'Form draft saved',
+    confirmed: 'Form confirmed',
+    closed: 'Service closed',
+    cancelled: 'Service cancelled',
+    rescheduled: 'Service rescheduled',
+    'technician-replaced': 'Arol field technician replaced',
+    'personnel-changed': 'Assigned personnel changed',
+    'part-added': 'Part added',
+    'part-updated': 'Part updated',
+    'part-received': 'Part receipt recorded',
+    'part-removed': 'Part removed',
+    migrated: 'Legacy record migrated',
+    'backup-imported': 'Backup imported',
+  };
+  const PART_FIELDS = {
+    name: { label: 'Part name' },
+    quantity: { label: 'Expected quantity' },
+    shipped: { label: 'Shipped', type: 'checkbox' },
+    shippedQuantity: { label: 'Shipped quantity' },
+    shippedDate: { label: 'Shipment date', type: 'date' },
+    expectedOn: { label: 'Expected arrival', type: 'date' },
+    onsite: { label: 'On site', type: 'checkbox' },
+    onsiteQuantity: { label: 'On-site quantity' },
+    onsiteDate: { label: 'Receipt date', type: 'date' },
+    receiptReported: { label: 'Receipt reported', type: 'checkbox' },
+    receiptUpdatedAt: { label: 'Receipt recorded', type: 'timestamp' },
+  };
   const DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
     year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
   });
@@ -268,8 +301,8 @@
       if (top + height > BODY_BOTTOM) newPage();
     }
 
-    function heading(value, detail = '') {
-      ensure(68);
+    function heading(value, detail = '', minimumContent = 32) {
+      ensure(36 + minimumContent);
       drawBox(page, MARGIN, top, BODY_WIDTH, 27, COLORS.navyLight);
       drawText(page, value, MARGIN + 10, top + 18, { size: 12, bold: true, color: COLORS.paper });
       if (detail) {
@@ -288,14 +321,12 @@
     }
 
     function row(label, value, color = COLORS.ink) {
-      const labelWidth = 167;
-      const valueX = MARGIN + labelWidth + 11;
-      const valueWidth = BODY_WIDTH - labelWidth - 18;
-      const labelLines = wrapText(label, labelWidth - 12, 9.5, true);
-      const valueLines = wrapText(value, valueWidth, 10);
+      const valueX = MARGIN + ROW_LABEL_WIDTH + 11;
+      const labelLines = wrapText(label, ROW_LABEL_WIDTH - 12, 9.5, true);
+      const valueLines = wrapText(value, ROW_VALUE_WIDTH, 10);
       let offset = 0;
       do {
-        const caption = offset ? wrapText(label + ' (continued)', labelWidth - 12, 9.5, true) : labelLines;
+        const caption = offset ? wrapText(label + ' (continued)', ROW_LABEL_WIDTH - 12, 9.5, true) : labelLines;
         ensure(Math.max(caption.length, Math.min(2, valueLines.length - offset)) * TEXT_LINE + 8);
         const available = Math.floor((BODY_BOTTOM - top - 8) / TEXT_LINE);
         const take = Math.min(valueLines.length - offset, available);
@@ -354,7 +385,7 @@
     }
 
     newPage();
-    return { heading, subsection, row, note, space, metrics, finish };
+    return { heading, subsection, row, note, space, metrics, ensure, finish };
   }
 
   function confirmationDetail(section) {
@@ -392,6 +423,139 @@
     report.space();
   }
 
+  function units(count) {
+    return count + (count === 1 ? ' unit' : ' units');
+  }
+
+  function partDispatch(part) {
+    if (!part.shipped) return 'Awaiting dispatch confirmation\n' + units(part.quantity) + ' awaiting dispatch';
+    const shipped = part.shippedQuantity ?? part.quantity;
+    const lines = [shipped < part.quantity ? 'Partially shipped' : 'Shipped'];
+    lines.push(shipped + ' of ' + units(part.quantity) + ' shipped' +
+      (part.shippedDate ? ' · ' + dateLabel(part.shippedDate) : ''));
+    if (shipped < part.quantity) lines.push(units(part.quantity - shipped) + ' awaiting dispatch');
+    return lines.join('\n');
+  }
+
+  function partReceipt(part) {
+    if (!part.onsite && !part.receiptUpdatedAt) {
+      return 'Awaiting site confirmation\n' + units(part.quantity) + ' awaiting confirmation';
+    }
+    const received = part.onsite ? (part.onsiteQuantity ?? part.quantity) : 0;
+    const state = !received ? 'No units on site' : received < part.quantity ? 'Partially on site' : 'On site';
+    const lines = [state, received + ' of ' + units(part.quantity) + ' on site' +
+      (part.onsiteDate ? ' · ' + dateLabel(part.onsiteDate) : '')];
+    if (received < part.quantity) lines.push(units(part.quantity - received) + ' outstanding');
+    if (part.receiptUpdatedAt) lines.push('Receipt recorded ' + timestampLabel(part.receiptUpdatedAt));
+    return lines.join('\n');
+  }
+
+  function describeParts(report, parts) {
+    const count = parts.length;
+    report.heading('Parts tracking', count + (count === 1 ? ' part' : ' parts'),
+      count ? partBlockHeight(parts[0]) : 32);
+    if (!count) report.note('No part records are available for this service.');
+    for (const part of parts) {
+      report.ensure(partBlockHeight(part));
+      report.row('Part', part.name);
+      report.row('Expected quantity', part.quantity);
+      if (part.expectedOn) report.row('Expected arrival', dateLabel(part.expectedOn));
+      report.row('Sidel dispatch', partDispatch(part), part.shipped ? COLORS.ink : COLORS.muted);
+      report.row('Customer receipt', partReceipt(part),
+        part.onsite && (part.onsiteQuantity ?? part.quantity) === part.quantity ? COLORS.positive : COLORS.ink);
+      report.space();
+    }
+    if (!count) report.space();
+  }
+
+  function partBlockHeight(part) {
+    const values = [part.name, part.quantity, partDispatch(part), partReceipt(part)];
+    if (part.expectedOn) values.push(dateLabel(part.expectedOn));
+    return values.reduce((height, value) => height + wrapText(value, ROW_VALUE_WIDTH, 10).length * TEXT_LINE + 7, 2);
+  }
+
+  function readableName(key) {
+    const words = String(key ?? '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[._-]+/g, ' ').trim();
+    return words.slice(0, 1).toUpperCase() + words.slice(1);
+  }
+
+  function auditField(path, schema, partNames) {
+    const [group, key, property] = path.split('.');
+    if (path === 'status') return { label: 'Service status', type: 'status' };
+    if (group === 'parts') {
+      const field = PART_FIELDS[property] || { label: readableName(property || 'part') };
+      const part = partNames.get(key);
+      return { ...field, label: 'Parts · ' + (part ? part + ' · ' : '') + field.label };
+    }
+    if (group === 'cancellation') {
+      const label = 'Cancellation · ' + ({ at: 'Cancelled on', signedBy: 'Signed by' }[key] || readableName(key));
+      return { label, type: key === 'at' ? 'timestamp' : key === 'role' ? 'role' : undefined };
+    }
+    const fields = group === 'general' ? schema.GENERAL_FIELDS : schema.SECTION_FIELDS[group];
+    if (fields) {
+      const owner = group === 'general' ? 'General details' : ROLES[group] || readableName(group);
+      if (key === 'submitted') {
+        return group === 'technician'
+          ? { label: 'Technician closeout', type: 'closeout' }
+          : { label: owner + ' confirmation', type: 'confirmation' };
+      }
+      const field = fields.find(candidate => candidate.key === key);
+      return { ...field, label: owner + ' · ' + (field?.label || readableName(key || group)) };
+    }
+    return { label: readableName(path) };
+  }
+
+  function auditValue(value, field, options) {
+    if (value === null || value === undefined || value === '') return 'Blank';
+    if (field.type === 'status') return Object.hasOwn(STATUS, value) ? STATUS[value] : readableName(value);
+    if (field.type === 'role') return Object.hasOwn(ROLES, value) ? ROLES[value] : readableName(value);
+    if (field.type === 'timestamp') return timestampLabel(value);
+    if (field.type === 'confirmation') return value ? 'Confirmed' : 'Pending confirmation';
+    if (field.type === 'closeout') return value ? 'Closed' : 'Open';
+    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    return displayValue(value, field, options);
+  }
+
+  function describeHistory(report, visit, schema) {
+    const entries = visit.audit || [];
+    report.heading('Change history', entries.length + (entries.length === 1 ? ' entry' : ' entries'), entries.length ? 82 : 32);
+    if (!entries.length) {
+      report.note('No detailed change history is available for this service.');
+      if (visit.createdAt) report.row('Record created', timestampLabel(visit.createdAt));
+      if (visit.updatedAt) report.row('Last saved', timestampLabel(visit.updatedAt));
+      return;
+    }
+    const partNames = new Map((visit.parts || []).map(part => [part.id, part.name]));
+    // Read backward from the current part names so changes use the name at the time.
+    const history = [...entries].reverse();
+    for (const entry of history) {
+      const changes = entry.changes || [];
+      for (const change of changes) {
+        const name = /^parts\.([^.]+)\.name$/.exec(change.path);
+        if (name && (change.after || change.before)) partNames.set(name[1], change.after || change.before);
+      }
+      const role = ROLES[entry.role] || readableName(entry.role || 'unrecorded role');
+      const actor = entry.signedBy ? entry.signedBy + ' (' + role + ')' : role;
+      const event = AUDIT_TYPES[entry.type] || readableName(entry.type);
+      report.ensure(82);
+      report.row(event, withTimestamp(actor, entry.at));
+      if (entry.reason) report.row('Reason', entry.reason);
+      for (const change of changes) {
+        const field = auditField(change.path, schema, partNames);
+        const before = auditValue(change.before, field, schema.FIELD_OPTION_LABELS);
+        const after = auditValue(change.after, field, schema.FIELD_OPTION_LABELS);
+        report.row(field.label, 'Before  ' + before + '\nAfter  ' + after);
+      }
+      for (const change of changes) {
+        const name = /^parts\.([^.]+)\.name$/.exec(change.path);
+        if (!name) continue;
+        if (change.before) partNames.set(name[1], change.before);
+        else partNames.delete(name[1]);
+      }
+      report.space();
+    }
+  }
+
   function describeMissing(report, sections, missingCount) {
     report.heading('Missing required fields', missingCount + ' missing');
     if (!missingCount) report.note('All required fields are filled.');
@@ -425,7 +589,7 @@
 
   function makePdf(pageCommands, title, generatedAt) {
     const objects = [
-      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Catalog /Pages 2 0 R /Lang (en-US) /ViewerPreferences << /DisplayDocTitle true >> >>',
       '',
       '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
       '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
@@ -468,7 +632,9 @@
     if (visit.cancellation) describeCancellation(report, visit.cancellation);
     describeConfirmations(report, visit, content.historical);
     describeMissing(report, content.sections, content.missingCount);
+    describeParts(report, visit.parts || []);
     for (const section of content.sections) describeSection(report, section, FIELD_OPTION_LABELS);
+    describeHistory(report, visit, { GENERAL_FIELDS, SECTION_FIELDS, FIELD_OPTION_LABELS });
     return makePdf(report.finish(), 'Field Service · ' + (visit.id || visit.title || 'Visit report'), generatedAt);
   }
 
